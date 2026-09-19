@@ -121,3 +121,22 @@ button[aria-pressed="true"], button[aria-selected="true"], .landing-role-selecte
 .landing-scroll-cue { background: linear-gradient(#fff, #f8fcff) padding-box, var(--ibvap-button-border) border-box !important; color: var(--ibvap-navy) !important; }
 .landing-scroll-cue:hover { transform: translateY(-2px) scale(1.02); }
 .light-theme button, .light-theme a.rounded-xl[class*="px-"]:not(.nav-idle):not(.nav-active) { color: var(--ibvap-navy) !important; }
+/* Shared ABHEDYA command header. */
+.command-topbar { background: rgba(247, 252, 255, .92); border-bottom: 1px solid rgba(25, 71, 112, .16); box-shadow: 0 4px 18px rgba(32, 78, 120, .06); backdrop-filter: blur(16px); }
+.command-brand { display: flex; min-width: 0; flex-direction: column; color: #102f4b; line-height: 1.1; }
+.command-brand b { font-size: 1.12rem; font-weight: 850; letter-spacing: .025em; }
+.command-brand small { margin-top: .28rem; overflow: hidden; color: #277d76; font-size: .59rem; font-weight: 700; letter-spacing: .12em; text-overflow: ellipsis; white-space: nowrap; }
+.command-online { color: #274c6b; white-space: nowrap; }
+.command-online i { box-shadow: 0 0 0 4px rgba(19, 139, 129, .12); }
+.command-theme-switch { display: flex; overflow: hidden; border: 1px solid rgba(72, 122, 165, .25); border-radius: .6rem; background: rgba(255, 255, 255, .75); padding: .16rem; }
+.command-theme-choice { display: inline-flex; align-items: center; gap: .28rem; border: 0 !important; border-radius: .42rem !important; background: transparent !important; box-shadow: none !important; color: #31516d !important; padding: .38rem .5rem !important; font-size: .62rem !important; font-weight: 800 !important; letter-spacing: .04em; }
+.command-theme-choice:hover { transform: none !important; background: rgba(107, 174, 203, .12) !important; box-shadow: none !important; }
+.command-theme-choice[aria-pressed="true"] { background: linear-gradient(135deg, #e4f4ff, #e3f9f0) !important; box-shadow: inset 0 0 0 1px rgba(64, 164, 148, .32) !important; color: #102f4b !important; }
+:not(.light-theme) .command-topbar { background: rgba(7, 22, 41, .9); border-bottom-color: rgba(144, 200, 235, .18); box-shadow: 0 4px 18px rgba(0, 0, 0, .18); }
+:not(.light-theme) .command-brand { color: #f1f8ff; }
+:not(.light-theme) .command-brand small { color: #88d6c5; }
+:not(.light-theme) .command-online { color: #c8dced; }
+:not(.light-theme) .command-theme-switch { background: rgba(255, 255, 255, .06); border-color: rgba(153, 204, 237, .22); }
+:not(.light-theme) .command-theme-choice { color: #bad0e2 !important; }
+:not(.light-theme) .command-theme-choice[aria-pressed="true"] { background: linear-gradient(135deg, rgba(103, 188, 232, .28), rgba(80, 189, 155, .24)) !important; color: #f5fcff !important; }
+@media (max-width: 520px) { .command-topbar-inner { gap: .7rem; padding-top: .72rem; padding-bottom: .72rem; } .command-brand b { font-size: 1rem; } .command-brand small { max-width: 11.5rem; font-size: .5rem; letter-spacing: .08em; } .command-theme-choice { padding: .36rem .4rem !important; font-size: .56rem !important; } }
