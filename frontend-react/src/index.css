@@ -198,3 +198,6 @@ button[aria-pressed="true"], button[aria-selected="true"], .landing-role-selecte
 .command-theme-choice { position: relative; z-index: 1; justify-content: center; }
 .command-theme-choice[aria-pressed="true"] { background: transparent !important; box-shadow: none !important; }
 .command-theme-choice:not([aria-pressed="true"]):hover { background: rgba(255, 255, 255, .42) !important; }
+
+/* Force HQ uses permanent labels so the seven SSB border states are readable at a glance. */
+.ibvap-state-label{border:0!important;background:transparent!important;color:#f7fffc!important;font-size:12px!important;font-weight:900!important;letter-spacing:.04em!important;text-align:center!important;text-shadow:0 2px 5px rgba(0,0,0,.95),0 0 14px rgba(4,20,35,.92)!important;box-shadow:none!important;white-space:normal!important}.ibvap-state-label:before{display:none!important}.light-theme .ibvap-state-label{color:#102943!important;text-shadow:0 1px 4px rgba(255,255,255,.95),0 0 10px rgba(255,255,255,.85)!important}
