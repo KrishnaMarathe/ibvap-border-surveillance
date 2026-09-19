@@ -65,7 +65,7 @@ function Shell() {
   const go = useNavigate(), user = session();
   const [open, setOpen] = useState(false), [alerts, setAlerts] = useState<RecordData[]>([]);
   const [read, setRead] = useState(() => ids("ssbReadAlerts")), [dismissed, setDismissed] = useState(() => ids("ssbDismissedAlerts"));
-  useEffect(() => { const load = () => api<RecordData[]>("/api/alerts?limit=100").then(rows => setAlerts(rows.filter(a => ["HIGH","CRITICAL"].includes(String(a.severity).toUpperCase()) && String(a.status).toUpperCase() !== "RESOLVED"))).catch(() => {}); load(); const timer = window.setInterval(load, 10000); return () => window.clearInterval(timer); }, []);
+  useEffect(() => { const load = () => api<RecordData[]>("/api/alerts?limit=100").then(rows => setAlerts(rows.filter(a => ["HIGH","CRITICAL"].includes(String(a.severity).toUpperCase()) && String(a.status).toUpperCase() !== "RESOLVED"))).catch(() => {}); load(); const timer = window.setInterval(load, 750); return () => window.clearInterval(timer); }, []);
   const visibleNav = nav.filter(([path]) => pagesFor(user?.role).includes(path));
   const visible = alerts.filter(a => !dismissed.has(String(a.alert_id))), unread = visible.filter(a => !read.has(String(a.alert_id)));
   const markAll = () => { const next = new Set(read); visible.forEach(a => next.add(String(a.alert_id))); setRead(next); store("ssbReadAlerts", next); };
