@@ -1,5 +1,5 @@
 from __future__ import annotations
-import asyncio, csv, io, os, shutil
+import asyncio, base64, csv, io, os, shutil
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -13,6 +13,9 @@ from .config import FRONTEND,EVIDENCE_DIR,CLIPS_DIR,HOST,PORT,SESSION_SECRET,SES
 from . import database as db
 from .auth import OPERATIONAL_ROLES, PREVIEW_PROFILES, can_access, can_supervise_activity, current_user, require_access, require_force_hq, require_any_role
 from .camera_manager import CameraManager
+from .ai.tracker import ProductionByteTrack
+from .ai.rules import RuleEngine
+import cv2, numpy as np
 from .maintenance import cleanup_operational_history
 from .preview_feed import jpeg as preview_jpeg
 
@@ -20,14 +23,14 @@ app=FastAPI(title="SIH26187 Smart Border Surveillance",version="28.0",descriptio
 @app.middleware("http")
 async def preview_write_lock(request: Request, call_next):
     path=request.url.path
-    camera_runtime_action=(path in {"/api/cameras/start-all","/api/cameras/stop-all"} or (path.startswith("/api/cameras/") and path.rsplit("/",1)[-1] in {"start","stop","rules"}))
+    camera_runtime_action=(path in {"/api/cameras/start-all","/api/cameras/stop-all"} or (path.startswith("/api/cameras/") and path.rsplit("/",1)[-1] in {"start","stop","rules","browser-frame"}))
     if request.session.get("preview_role") and request.method not in {"GET","HEAD","OPTIONS"} and not request.url.path.startswith("/api/preview/") and request.url.path != "/api/auth/logout" and not camera_runtime_action:
         return JSONResponse({"detail":"Evaluation preview is read-only."},status_code=403)
     return await call_next(request)
 allowed_origins=[origin.strip() for origin in os.getenv("SIH_CORS_ORIGINS","http://localhost:5173").split(",") if origin.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, session_cookie="sih_session", same_site=SESSION_SAME_SITE, https_only=SESSION_HTTPS_ONLY, max_age=60 * 60 * 8)
-db.init_db(); manager=CameraManager()
+db.init_db(); manager=CameraManager(); browser_sessions:dict[str,dict]={}
 if (FRONTEND/"css").is_dir(): app.mount("/css",StaticFiles(directory=FRONTEND/"css"),name="css")
 if (FRONTEND/"js").is_dir(): app.mount("/js",StaticFiles(directory=FRONTEND/"js"),name="js")
 if (FRONTEND/"docs").is_dir(): app.mount("/docs-files",StaticFiles(directory=FRONTEND/"docs"),name="docs-files")
@@ -58,6 +61,7 @@ class RegisterIn(BaseModel):
     frontier:str|None=None; state:str|None=None; district:str|None=None; bop_id:str|None=None
 class AlertReviewIn(BaseModel): reason:str=Field(min_length=3,max_length=1000)
 class CameraProbeIn(BaseModel): type:str="browser"; source:str="0"
+class BrowserFrameIn(BaseModel): image:str=Field(min_length=100)
 class UserPatch(BaseModel):
     display_name:str|None=Field(default=None,min_length=2,max_length=120)
     role:str|None=Field(default=None,pattern="^(force-hq|frontier-hq|state-command|bop)$")
@@ -214,6 +218,24 @@ def camera_status(camera_id:str,user:dict=Depends(current_user)):
     s=manager.status(camera_id)
     if s is None:raise HTTPException(404,"Camera not found")
     return s
+@app.post("/api/cameras/{camera_id}/browser-frame")
+def browser_frame(camera_id:str,payload:BrowserFrameIn,user:dict=Depends(current_user)):
+    camera=db.get_camera(camera_id)
+    if not camera: raise HTTPException(404,"Camera not found")
+    require_access(user,camera)
+    if not str(camera.get("source") or "").startswith("browser://"): raise HTTPException(400,"This is not a browser camera")
+    try:
+        raw=payload.image.split(",",1)[-1]
+        frame=cv2.imdecode(np.frombuffer(base64.b64decode(raw),np.uint8),cv2.IMREAD_COLOR)
+        if frame is None: raise ValueError("Invalid image")
+    except Exception: raise HTTPException(400,"Unable to read browser camera frame")
+    session=browser_sessions.setdefault(camera_id,{"tracker":ProductionByteTrack(),"rules":RuleEngine()})
+    tracks=session["tracker"].update(manager.detector.detect(frame))
+    confirmed=[track for track in tracks if track.confirmed and track.misses<=2]
+    height,width=frame.shape[:2]; rules=camera.get("rules") or {}
+    events=session["rules"].events(confirmed,rules,frame.shape,float(np.mean(cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY))))
+    return {"tracks":[{"id":f"T-{track.id}","label":track.vehicle_class or track.label,"confidence":round(track.confidence,2),"x":round(track.bbox[0]/width,4),"y":round(track.bbox[1]/height,4),"w":round((track.bbox[2]-track.bbox[0])/width,4),"h":round((track.bbox[3]-track.bbox[1])/height,4)} for track in confirmed],"events":[event[0] for event in events]}
+
 @app.get("/api/cameras/{camera_id}/rules")
 def get_rules(camera_id:str,user:dict=Depends(current_user)):
     c=db.get_camera(camera_id)
