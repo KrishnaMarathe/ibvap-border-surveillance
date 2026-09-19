@@ -34,7 +34,7 @@ function RoleRoute({ path, children }: { path: string; children: ReactNode }) {
 
 function Shell() {
   const go = useNavigate(), user = session();
-  const [light, setLight] = useState(() => localStorage.getItem("ssb-theme") === "light");
+  const [light, setLight] = useState(() => localStorage.getItem("ssb-theme") !== "dark");
   const [open, setOpen] = useState(false), [alerts, setAlerts] = useState<RecordData[]>([]);
   const [read, setRead] = useState(() => ids("ssbReadAlerts")), [dismissed, setDismissed] = useState(() => ids("ssbDismissedAlerts"));
   useEffect(() => { document.body.classList.toggle("light-theme", light); localStorage.setItem("ssb-theme", light ? "light" : "dark"); }, [light]);

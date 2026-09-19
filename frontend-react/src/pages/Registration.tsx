@@ -10,7 +10,7 @@ export function Registration(){
   const[form,setForm]=useState({name:"",officer_id:"",password:"",confirmPassword:"",role:"bop",state:"",district:"",bop_id:""});
   const[showPassword,setShowPassword]=useState(false),[showConfirm,setShowConfirm]=useState(false),[passwordFocused,setPasswordFocused]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false);
   const navigate=useNavigate();
-  useEffect(()=>{document.body.classList.toggle("light-theme",localStorage.getItem("ssb-theme")==="light")},[]);
+  useEffect(()=>{document.body.classList.toggle("light-theme",localStorage.getItem("ssb-theme")!=="dark")},[]);
   const change=(key:string,value:string)=>setForm(current=>({...current,[key]:value}));
   async function submit(event:FormEvent){
     event.preventDefault(); setError("");
