@@ -72,3 +72,7 @@
 .landing-scroll-cue svg { transition:transform .25s ease; }
 .light-theme .landing-scroll-cue:hover { border-color:#087871; box-shadow:0 0 0 4px rgba(13,148,136,.16),0 16px 35px rgba(43,87,126,.2); }
 @media (max-width:767px) { .landing-scroll-cue { position:fixed; left:1rem; bottom:1rem; margin:0; } }
+
+/* Floating workspace control stays attached to the viewport. */
+.landing-scroll-cue { position:fixed!important; left:auto!important; right:1.35rem!important; bottom:1.35rem!important; z-index:60!important; }
+@media (max-width:767px) { .landing-scroll-cue { left:auto!important; right:1rem!important; bottom:1rem!important; } }
