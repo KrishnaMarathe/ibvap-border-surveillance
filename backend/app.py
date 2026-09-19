@@ -20,7 +20,7 @@ app=FastAPI(title="SIH26187 Smart Border Surveillance",version="28.0",descriptio
 @app.middleware("http")
 async def preview_write_lock(request: Request, call_next):
     path=request.url.path
-    camera_runtime_action=(path in {"/api/cameras/start-all","/api/cameras/stop-all"} or (path.startswith("/api/cameras/") and path.rsplit("/",1)[-1] in {"start","stop","rules"}))
+    camera_runtime_action=(path in {"/api/cameras/start-all","/api/cameras/stop-all"} or (path.startswith("/api/cameras/") and path.rsplit("/",1)[-1] in {"start","stop"}))
     if request.session.get("preview_role") and request.method not in {"GET","HEAD","OPTIONS"} and not request.url.path.startswith("/api/preview/") and request.url.path != "/api/auth/logout" and not camera_runtime_action:
         return JSONResponse({"detail":"Evaluation preview is read-only."},status_code=403)
     return await call_next(request)
