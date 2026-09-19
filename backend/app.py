@@ -66,12 +66,20 @@ class AnnouncementIn(BaseModel):
 
 @app.on_event("shutdown")
 def shutdown(): manager.stop_all()
+def ensure_bop_webcam():
+    """Register the local browser webcam tile once without altering existing cameras."""
+    if db.get_camera("CAM-BOP-001-WEB"):
+        return
+    camera=db.create_camera({"id":"CAM-BOP-001-WEB","name":"BOP-001 Operator Webcam","type":"browser","source":"browser://default","state":"Uttarakhand","district":"Pithoragarh","frontier":"Ranikhet","bopId":"BOP-001","latitude":29.577,"longitude":80.222,"note":"Operator browser camera","rules":{}})
+    db.save_health(camera["id"],"READY","WAITING",None,{"browser_camera":True})
+
 @app.on_event("startup")
 def maintenance_startup():
     cleanup_operational_history()
     if EVALUATION_SEED and not db.list_cameras():
         from tools.reset_evaluation_data import seed
         seed()
+    ensure_bop_webcam()
 
 @app.get("/api/health")
 def health(): return {"status":"ok","service":"SIH26187 Python backend","detector":manager.detector.mode,"database_engine":db.DATABASE_ENGINE}
@@ -178,6 +186,9 @@ def start_all_cameras(user:dict=Depends(current_user)):
     available=[camera for camera in db.list_cameras() if can_access(user,camera)]
     started=[]
     for camera in available:
+        # Browser-local cameras are activated by the operator's browser, not the server.
+        if str(camera.get("source") or "").startswith("browser://"):
+            continue
         if manager.start(camera["id"]): started.append(camera["id"])
     db.add_audit(user["officer_id"],"cameras_started_bulk",details={"count":len(started)})
     return {"ok":True,"started":started,"count":len(started)}
