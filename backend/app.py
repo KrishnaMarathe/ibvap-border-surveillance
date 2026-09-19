@@ -73,14 +73,14 @@ class AnnouncementIn(BaseModel):
 @app.on_event("shutdown")
 def shutdown(): manager.stop_all()
 def ensure_bop_webcam():
-    """Register BOP-001's webcam as the local OpenCV/YOLO processing source."""
+    """Register BOP-001's browser webcam for deployed AI frame processing."""
     existing=db.get_camera("CAM-BOP-001-WEB")
     if existing:
-        if existing.get("source") != "0":
-            db.update_camera("CAM-BOP-001-WEB",{"type":"browser","source":"0","note":"Local operator webcam with AI processing"})
+        if existing.get("source") != "browser://default":
+            db.update_camera("CAM-BOP-001-WEB",{"type":"browser","source":"browser://default","note":"Operator webcam with deployed AI processing"})
         return
-    camera=db.create_camera({"id":"CAM-BOP-001-WEB","name":"BOP-001 Operator Webcam","type":"browser","source":"0","state":"Uttarakhand","district":"Pithoragarh","frontier":"Ranikhet","bopId":"BOP-001","latitude":29.577,"longitude":80.222,"note":"Local operator webcam with AI processing","rules":{}})
-    db.save_health(camera["id"],"READY","WAITING",None,{"local_ai_webcam":True})
+    camera=db.create_camera({"id":"CAM-BOP-001-WEB","name":"BOP-001 Operator Webcam","type":"browser","source":"browser://default","state":"Uttarakhand","district":"Pithoragarh","frontier":"Ranikhet","bopId":"BOP-001","latitude":29.577,"longitude":80.222,"note":"Operator webcam with deployed AI processing","rules":{}})
+    db.save_health(camera["id"],"READY","WAITING",None,{"browser_ai_webcam":True})
 
 @app.on_event("startup")
 def maintenance_startup():
