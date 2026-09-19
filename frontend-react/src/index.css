@@ -63,3 +63,6 @@
 .light-theme .app-shell button.text-violet,.light-theme .login-shell button.text-violet,.light-theme .registration-shell button.text-violet { color:#6247aa!important; }
 .light-theme .app-shell button.text-alert,.light-theme .login-shell button.text-alert,.light-theme .registration-shell button.text-alert { color:#b4233c!important; }
 .light-theme .app-header .text-white { color:#102f4b!important; }
+
+.landing-role-selected { border-color:#2dd4bf!important; background:linear-gradient(145deg,rgba(45,212,191,.18),rgba(74,184,255,.12))!important; box-shadow:0 0 0 2px rgba(45,212,191,.15),0 12px 30px rgba(8,46,67,.16); }
+.light-theme .landing-role-selected { background:linear-gradient(145deg,#ecfffa,#e5f4ff)!important; border-color:#15968c!important; }
