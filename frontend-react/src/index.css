@@ -76,3 +76,48 @@
 /* Floating workspace control stays attached to the viewport. */
 .landing-scroll-cue { position:fixed!important; left:auto!important; right:1.35rem!important; bottom:1.35rem!important; z-index:60!important; }
 @media (max-width:767px) { .landing-scroll-cue { left:auto!important; right:1rem!important; bottom:1rem!important; } }
+
+/* Unified IBVAP command-interface design tokens. */
+:root {
+  --ibvap-navy: #102f4b;
+  --ibvap-teal: #138b81;
+  --ibvap-lavender: #8b72d9;
+  --ibvap-blue-mint: linear-gradient(135deg, #e7f7ff, #e6faf3);
+  --ibvap-button-border: linear-gradient(135deg, #4ebda6, #a98ae6);
+  --ibvap-radius: .8rem;
+  --ibvap-transition: 220ms ease;
+  --ibvap-shadow: 0 6px 18px rgba(28, 68, 106, .12);
+  --ibvap-font: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+body, button, input, select, textarea { font-family: var(--ibvap-font) !important; }
+.app-header small, .prototype-landing header small { letter-spacing: .08em !important; font-weight: 700 !important; }
+
+/* Shared white button surface with the green-purple command border. */
+button,
+a.rounded-xl[class*="px-"]:not(.nav-idle):not(.nav-active) {
+  border: 2px solid transparent !important;
+  border-radius: var(--ibvap-radius) !important;
+  background: linear-gradient(#ffffff, #f8fcff) padding-box, var(--ibvap-button-border) border-box !important;
+  color: var(--ibvap-navy) !important;
+  box-shadow: var(--ibvap-shadow) !important;
+  font-weight: 650 !important;
+  transition: transform var(--ibvap-transition), box-shadow var(--ibvap-transition), border-color var(--ibvap-transition), background var(--ibvap-transition) !important;
+}
+button:hover:not(:disabled),
+a.rounded-xl[class*="px-"]:not(.nav-idle):not(.nav-active):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px rgba(84, 186, 164, .14), 0 11px 24px rgba(95, 76, 165, .17) !important;
+}
+button:active:not(:disabled) { background: var(--ibvap-blue-mint) padding-box, var(--ibvap-button-border) border-box !important; transform: translateY(0); }
+button:disabled { cursor: not-allowed; box-shadow: none !important; opacity: .52; }
+button:focus-visible,
+a.rounded-xl[class*="px-"]:not(.nav-idle):not(.nav-active):focus-visible { outline: 3px solid rgba(74, 184, 255, .48); outline-offset: 3px; }
+button[aria-pressed="true"], .landing-role-selected, .nav-active {
+  background: var(--ibvap-blue-mint) padding-box, var(--ibvap-button-border) border-box !important;
+  color: var(--ibvap-navy) !important;
+  box-shadow: 0 0 0 2px rgba(74, 184, 255, .16), 0 10px 23px rgba(69, 122, 157, .14) !important;
+}
+.nav-active { border: 1px solid rgba(76, 169, 153, .38); }
+.landing-scroll-cue { background: linear-gradient(#fff, #f8fcff) padding-box, var(--ibvap-button-border) border-box !important; color: var(--ibvap-navy) !important; }
+.landing-scroll-cue:hover { transform: translateY(-2px) scale(1.02); }
+.light-theme button, .light-theme a.rounded-xl[class*="px-"]:not(.nav-idle):not(.nav-active) { color: var(--ibvap-navy) !important; }
