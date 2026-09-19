@@ -190,3 +190,11 @@ button[aria-pressed="true"], button[aria-selected="true"], .landing-role-selecte
   .command-topbar-inner { min-height: 4.25rem; }
   .command-theme-switch { padding: .16rem !important; }
 }
+/* Theme selection indicator remains inside the existing segmented command control. */
+.command-theme-switch { position: relative; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 9.15rem; isolation: isolate; border-image: linear-gradient(110deg, rgba(45, 182, 153, .48), rgba(151, 113, 213, .42)) 1 !important; }
+.command-theme-indicator { position: absolute; z-index: 0; top: .2rem; bottom: .2rem; width: calc(50% - .2rem); border: 1px solid rgba(44, 151, 137, .28); border-radius: .6rem; background: linear-gradient(135deg, #dff4ff, #def8ee); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .48), 0 2px 6px rgba(38, 98, 132, .10); transition: transform 240ms ease, box-shadow 240ms ease, background 240ms ease; }
+.command-theme-indicator.is-dark { transform: translateX(.2rem); }
+.command-theme-indicator.is-light { transform: translateX(calc(100% + .2rem)); }
+.command-theme-choice { position: relative; z-index: 1; justify-content: center; }
+.command-theme-choice[aria-pressed="true"] { background: transparent !important; box-shadow: none !important; }
+.command-theme-choice:not([aria-pressed="true"]):hover { background: rgba(255, 255, 255, .42) !important; }
