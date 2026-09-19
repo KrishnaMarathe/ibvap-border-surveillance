@@ -162,7 +162,7 @@ class ProductionByteTrack:
             empty = self.sv.Detections.empty()
             self.backend.update_with_detections(empty)
             return list(self.tracks.values())
-        label_ids = {"person": 0, "vehicle": 1, "animal": 2, "gun": 3, "drone": 4}
+        label_ids = {"person": 0, "vehicle": 1, "animal": 2}
         source = self.sv.Detections(
             xyxy=np.asarray([d.bbox for d in detections], dtype=np.float32),
             confidence=np.asarray([d.confidence for d in detections], dtype=np.float32),
@@ -174,7 +174,7 @@ class ProductionByteTrack:
         for index, track_id in enumerate(tracker_ids):
             box = tuple(float(x) for x in tracked.xyxy[index])
             class_id = int(tracked.class_id[index])
-            label = {0:"person",1:"vehicle",2:"animal",3:"gun",4:"drone"}.get(class_id,"person")
+            label = ("person", "vehicle", "animal")[class_id]
             candidate = None
             best = 0.0
             for original_index, detection in enumerate(detections):
