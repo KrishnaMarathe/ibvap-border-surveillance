@@ -11,7 +11,7 @@ services:
       - key: SIH_HTTPS_ONLY
         value: "1"
       - key: SIH_EVALUATION_SEED
-        value: "1"
+        value: "0"
       - key: SIH_STORAGE_DIR
         value: /var/data
       - key: SIH_DATABASE
