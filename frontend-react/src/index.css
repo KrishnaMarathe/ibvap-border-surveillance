@@ -46,3 +46,10 @@
 .light-theme .risk-popup button[class*="border"]{background:#fff;border-color:rgba(35,83,126,.22)!important;color:#183a59}
 .light-theme .input:focus,.light-theme .login-input:focus{box-shadow:0 0 0 3px rgba(74,184,255,.18)}
 .light-theme ::-webkit-scrollbar-track{background:#e5f0fa}.light-theme ::-webkit-scrollbar-thumb{background:#7caacb}.light-theme ::-webkit-scrollbar-thumb:hover{background:#4b8eb2}
+
+.landing-scroll-cue { position:absolute; right:1.35rem; bottom:1.35rem; display:inline-flex; align-items:center; gap:.45rem; border:1px solid rgba(45,212,191,.48); border-radius:999px; background:rgba(6,19,37,.78); color:#9cf5e6; padding:.65rem .9rem; font-size:.72rem; font-weight:800; letter-spacing:.06em; box-shadow:0 10px 28px rgba(0,0,0,.2); }
+.landing-scroll-cue svg { animation:ibvap-scroll-cue 1.45s ease-in-out infinite; }
+.landing-scroll-cue:hover { border-color:#2dd4bf; background:rgba(13,50,68,.9); }
+@keyframes ibvap-scroll-cue { 0%,100% { transform:translateY(0); } 50% { transform:translateY(4px); } }
+.light-theme .landing-scroll-cue { background:rgba(255,255,255,.94); color:#0b766f; border-color:rgba(13,148,136,.45); }
+@media (max-width:767px) { .landing-scroll-cue { position:static; margin:0 1.25rem 1.25rem auto; } }
