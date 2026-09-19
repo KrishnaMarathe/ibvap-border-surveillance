@@ -1,20 +1,33 @@
-"""Generated feed used only by the public evaluation workspace."""
+"""Frame reader for the reusable prototype road-camera footage."""
 from __future__ import annotations
 from datetime import datetime
+from pathlib import Path
 import cv2
-import numpy as np
+
+VIDEO_PATH = Path(__file__).resolve().parent / "assets" / "prototype-camera.mp4"
+_caps: dict[str, cv2.VideoCapture] = {}
+
+def _next_frame(camera_id: str):
+    capture = _caps.get(camera_id)
+    if capture is None or not capture.isOpened():
+        capture = cv2.VideoCapture(str(VIDEO_PATH))
+        _caps[camera_id] = capture
+    ok, frame = capture.read()
+    if not ok:
+        capture.set(cv2.CAP_PROP_POS_FRAMES, 0)
+        ok, frame = capture.read()
+    return frame if ok else None
 
 def jpeg(camera_name: str, camera_id: str, frame_no: int) -> bytes:
-    image=np.zeros((720,1280,3),dtype=np.uint8); image[:]=[30,49,60]
-    cv2.rectangle(image,(0,0),(1280,190),(68,88,101),-1)
-    cv2.fillPoly(image,[np.array([[0,720],[1280,720],[810,190],[490,190]],np.int32)],(59,72,70))
-    for y in range(240,721,85): cv2.line(image,(0,y),(1280,y),(83,105,99),1)
-    for x in range(0,1280,140): cv2.line(image,(x,720),(640,190),(83,105,99),1)
-    shift=(frame_no*7)%380; px=310+shift; py=445
-    cv2.rectangle(image,(px,py),(px+118,py+88),(36,146,232),2); cv2.putText(image,"VEHICLE 0.91",(px,py-10),cv2.FONT_HERSHEY_SIMPLEX,.62,(36,146,232),2)
-    hx=810-(frame_no*3)%220; hy=358
-    cv2.rectangle(image,(hx,hy),(hx+48,hy+128),(85,226,153),2); cv2.putText(image,"PERSON 0.88",(hx-20,hy-10),cv2.FONT_HERSHEY_SIMPLEX,.58,(85,226,153),2)
-    cv2.rectangle(image,(22,22),(390,110),(9,20,33),-1); cv2.rectangle(image,(22,22),(390,110),(117,179,157),1)
-    cv2.putText(image,"EVALUATION CAMERA",(38,52),cv2.FONT_HERSHEY_SIMPLEX,.55,(117,179,157),2); cv2.putText(image,camera_name[:34],(38,82),cv2.FONT_HERSHEY_SIMPLEX,.68,(242,249,255),2)
-    cv2.putText(image,f"{camera_id}  {datetime.now().strftime('%Y-%m-%d  %H:%M:%S')}",(930,685),cv2.FONT_HERSHEY_SIMPLEX,.48,(235,245,250),1)
-    ok,encoded=cv2.imencode(".jpg",image,[int(cv2.IMWRITE_JPEG_QUALITY),82]); return encoded.tobytes() if ok else b""
+    frame = _next_frame(camera_id)
+    if frame is None:
+        frame = cv2.cvtColor(cv2.UMat(360, 640, cv2.CV_8UC1).get(), cv2.COLOR_GRAY2BGR)
+    height, width = frame.shape[:2]
+    overlay = frame.copy()
+    cv2.rectangle(overlay, (0, 0), (width, 54), (3, 13, 24), -1)
+    cv2.rectangle(overlay, (0, height - 30), (width, height), (3, 13, 24), -1)
+    frame = cv2.addWeighted(overlay, 0.72, frame, 0.28, 0)
+    cv2.putText(frame, f"{camera_name[:28]}  LIVE", (14, 23), cv2.FONT_HERSHEY_SIMPLEX, .52, (183, 241, 224), 2)
+    cv2.putText(frame, f"{camera_id}  {datetime.now().strftime('%Y-%m-%d  %H:%M:%S')}", (14, height - 10), cv2.FONT_HERSHEY_SIMPLEX, .38, (238, 247, 252), 1)
+    ok, encoded = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+    return encoded.tobytes() if ok else b""
