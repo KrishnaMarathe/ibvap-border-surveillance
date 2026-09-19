@@ -10,7 +10,7 @@ export function Registration(){
   const[form,setForm]=useState({name:"",officer_id:"",password:"",confirmPassword:"",role:"bop",state:"",district:"",bop_id:""});
   const[showPassword,setShowPassword]=useState(false),[showConfirm,setShowConfirm]=useState(false),[passwordFocused,setPasswordFocused]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false);
   const navigate=useNavigate();
-  useEffect(()=>{document.body.classList.toggle("light-theme",localStorage.getItem("ssb-theme")!=="dark")},[]);
+  useEffect(()=>{document.body.classList.add("light-theme");localStorage.setItem("ssb-theme","light")},[]);
   const change=(key:string,value:string)=>setForm(current=>({...current,[key]:value}));
   async function submit(event:FormEvent){
     event.preventDefault(); setError("");
@@ -45,3 +45,5 @@ export function Registration(){
 }
 function Field({label,value,onChange,placeholder,autoComplete}:{label:string;value:string;onChange:(value:string)=>void;placeholder:string;autoComplete?:string}){return <label className="text-xs font-black text-slate-300">{label.toUpperCase()}<input value={value} onChange={event=>onChange(event.target.value)} placeholder={placeholder} autoComplete={autoComplete} required className="mt-2 w-full rounded-xl border border-white/15 bg-black/20 px-3 py-3.5"/></label>}
 function Password({label,value,set,show,toggle,onFocus,onBlur,autoComplete}:{label:string;value:string;set:(value:string)=>void;show:boolean;toggle:()=>void;onFocus?:()=>void;onBlur?:()=>void;autoComplete:string}){return <label className="block text-xs font-black text-slate-300">{label.toUpperCase()}<span className="relative mt-2 block"><input type={show?"text":"password"} value={value} onChange={event=>set(event.target.value)} onFocus={onFocus} onBlur={onBlur} autoComplete={autoComplete} required className="w-full rounded-xl border border-white/15 bg-black/20 px-3 py-3.5 pr-12"/><button type="button" onMouseDown={event=>event.preventDefault()} onClick={toggle} aria-label={show?"Hide password":"Show password"} className="absolute inset-y-0 right-0 grid w-12 place-items-center text-slate-400 hover:text-teal">{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></span></label>}
+
+

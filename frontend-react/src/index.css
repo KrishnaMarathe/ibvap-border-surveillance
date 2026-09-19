@@ -53,3 +53,13 @@
 @keyframes ibvap-scroll-cue { 0%,100% { transform:translateY(0); } 50% { transform:translateY(4px); } }
 .light-theme .landing-scroll-cue { background:rgba(255,255,255,.94); color:#0b766f; border-color:rgba(13,148,136,.45); }
 @media (max-width:767px) { .landing-scroll-cue { position:static; margin:0 1.25rem 1.25rem auto; } }
+
+/* Keep light mode readable across every operational module. */
+.light-theme .app-shell button:not([class*="text-white"]):not([class*="text-ink"]),
+.light-theme .app-shell a[class*="border"]:not([class*="text-white"]):not([class*="text-ink"]),
+.light-theme .login-shell button:not([class*="text-white"]):not([class*="text-ink"]),
+.light-theme .registration-shell button:not([class*="text-white"]):not([class*="text-ink"]) { color:#102f4b!important; }
+.light-theme .app-shell button.text-teal,.light-theme .login-shell button.text-teal,.light-theme .registration-shell button.text-teal { color:#087871!important; }
+.light-theme .app-shell button.text-violet,.light-theme .login-shell button.text-violet,.light-theme .registration-shell button.text-violet { color:#6247aa!important; }
+.light-theme .app-shell button.text-alert,.light-theme .login-shell button.text-alert,.light-theme .registration-shell button.text-alert { color:#b4233c!important; }
+.light-theme .app-header .text-white { color:#102f4b!important; }
