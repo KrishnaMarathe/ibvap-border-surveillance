@@ -15,7 +15,6 @@ export function FenceEditor({ cameraId, src, onClose }: { cameraId: string; src:
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("Loading existing rules…");
   const stage = useRef<HTMLDivElement>(null);
-  const startRef = useRef<Point | null>(null);
 
   useEffect(() => {
     api<Rules>(`/api/cameras/${encodeURIComponent(cameraId)}/rules`)
@@ -28,13 +27,12 @@ export function FenceEditor({ cameraId, src, onClose }: { cameraId: string; src:
     return { x: clamp((event.clientX - rect.left) / rect.width), y: clamp((event.clientY - rect.top) / rect.height) };
   };
   const finish = (event: React.PointerEvent) => {
-    const origin = startRef.current;
-    if (!origin || !mode) return;
+    if (!start || !mode) return;
     const end = point(event);
-    if (Math.hypot(end.x - origin.x, end.y - origin.y) < .015) { startRef.current=null; setStart(null); setDraft(null); return; }
-    if (mode === "border") setRules((current) => ({ ...current, border: { x1: origin.x, y1: origin.y, x2: end.x, y2: end.y } }));
-    else setRules((current) => ({ ...current, zone: { x: Math.min(origin.x, end.x), y: Math.min(origin.y, end.y), w: Math.abs(end.x - origin.x), h: Math.abs(end.y - origin.y) } }));
-    startRef.current=null; setStart(null); setDraft(null); setMessage("Rule drawn. Select Save fence to activate it.");
+    if (Math.hypot(end.x - start.x, end.y - start.y) < .015) { setStart(null); setDraft(null); return; }
+    if (mode === "border") setRules((current) => ({ ...current, border: { x1: start.x, y1: start.y, x2: end.x, y2: end.y } }));
+    else setRules((current) => ({ ...current, zone: { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), w: Math.abs(end.x - start.x), h: Math.abs(end.y - start.y) } }));
+    setStart(null); setDraft(null); setMessage("Rule ready. Select Save fence to activate it.");
   };
   const save = async (next = rules) => {
     if (!mode) { setMessage("Select Border crossing or Restricted area before saving."); return; }
@@ -48,7 +46,7 @@ export function FenceEditor({ cameraId, src, onClose }: { cameraId: string; src:
   };
   const clear = () => {
     if (!mode) { setMessage("Select Border crossing or Restricted area before clearing."); return; }
-    const next = { ...rules }; delete next[mode]; startRef.current=null; setStart(null); setDraft(null); void save(next);
+    const next = { ...rules }; delete next[mode]; setStart(null); setDraft(null); void save(next);
   };
   const border = rules.border, zone = rules.zone;
   const previewLine = mode === "border" && start && draft ? { x1: start.x, y1: start.y, x2: draft.x, y2: draft.y } : null;
@@ -64,7 +62,7 @@ export function FenceEditor({ cameraId, src, onClose }: { cameraId: string; src:
       <button onClick={() => void save()} disabled={saving} className="rounded-lg bg-teal px-3 py-2 text-xs font-black text-ink disabled:opacity-50"><Save className="mr-1 inline" size={14}/>{saving ? "Saving…" : "Save fence"}</button>
     </div>
     <p className="mb-3 flex items-center gap-2 text-xs text-slate-300"><ShieldAlert size={16} className="text-alert"/>{instructions}</p>
-    <div ref={stage} onPointerDown={(event) => { if (!mode) { setMessage("Select Border crossing or Restricted area before drawing."); return; } event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); const next = point(event); startRef.current=next; setStart(next); setDraft(next); }} onPointerMove={(event) => { if (startRef.current) setDraft(point(event)); }} onPointerUp={finish} onPointerCancel={finish} className="relative aspect-video w-full touch-none select-none overflow-hidden rounded-xl border border-white/15 bg-black cursor-crosshair">
+    <div ref={stage} onPointerDown={(event) => { if (!mode) { setMessage("Select Border crossing or Restricted area before drawing."); return; } event.currentTarget.setPointerCapture(event.pointerId); const next = point(event); setStart(next); setDraft(next); }} onPointerMove={(event) => start && setDraft(point(event))} onPointerUp={finish} className="relative aspect-video w-full touch-none overflow-hidden rounded-xl border border-white/15 bg-black cursor-crosshair">
       <img src={src} className="h-full w-full object-contain pointer-events-none" alt="Fence drawing preview"/>
       <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">{border && <line x1={border.x1} y1={border.y1} x2={border.x2} y2={border.y2} stroke="#fb687b" strokeWidth=".012"/>}{previewLine && <line {...previewLine} stroke="#fb687b" strokeWidth=".012" strokeDasharray=".025 .015"/>}{zone && <rect {...zone} fill="rgba(251,146,60,.16)" stroke="#fb923c" strokeWidth=".012"/>}{previewZone && <rect {...previewZone} fill="rgba(251,146,60,.16)" stroke="#fb923c" strokeWidth=".012" strokeDasharray=".025 .015"/>}</svg>
     </div>
