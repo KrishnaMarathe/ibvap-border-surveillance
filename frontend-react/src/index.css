@@ -201,3 +201,6 @@ button[aria-pressed="true"], button[aria-selected="true"], .landing-role-selecte
 
 /* Force HQ uses permanent labels so the seven SSB border states are readable at a glance. */
 .ibvap-state-label-marker{background:transparent!important;border:0!important;pointer-events:none!important}.ibvap-state-label-marker span{display:block;color:#f7fffc;font-size:12px;font-weight:900;letter-spacing:.04em;line-height:14px;text-align:center;text-shadow:0 2px 5px rgba(0,0,0,.95),0 0 14px rgba(4,20,35,.92);white-space:normal}.light-theme .ibvap-state-label-marker span{color:#102943;text-shadow:0 1px 4px rgba(255,255,255,.95),0 0 10px rgba(255,255,255,.85)}
+
+/* Force HQ map: national boundaries and the SSB operational states use separate vector layers. */
+.leaflet-state-boundaries-pane .india-state-boundary{stroke:#dffaff!important;stroke-width:1.2px!important;stroke-opacity:.82!important;fill:none!important}.leaflet-state-boundaries-pane .ssb-state-boundary{stroke:#27f0b9!important;stroke-width:4.8px!important;stroke-opacity:1!important;fill:#00ab7b!important;fill-opacity:.44!important;filter:drop-shadow(0 0 3px rgba(39,240,185,.8))}.leaflet-state-boundaries-pane .ssb-state-boundary.is-selected{stroke:#fff!important;stroke-width:6px!important;fill:#9b7cf4!important;fill-opacity:.60!important;filter:drop-shadow(0 0 8px rgba(167,139,250,.95))}
