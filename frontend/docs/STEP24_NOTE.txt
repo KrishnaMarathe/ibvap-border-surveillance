@@ -1,0 +1,11 @@
+STEP 24 — AI LIVE FEED RELIABILITY FIX
+
+- Waits for a genuinely playable Browser/USB video frame before starting inference.
+- Initializes TensorFlow.js backend explicitly and falls back to CPU if WebGL initialization fails.
+- Adds CDN fallback loading for TensorFlow.js and COCO-SSD libraries.
+- Serializes object-detector inference across camera cards so simultaneous model.detect calls do not collide.
+- A single inference exception no longer stops AI. The camera retries transient failures up to 3 times.
+- AI Error is created only after repeated failures.
+- Error messages now distinguish library/model-load, backend, video-frame, and repeated inference failures.
+- The camera feed remains open even when AI fails, allowing a clean Restart retry.
+- No dummy detections, alerts, incidents, or health states are added.

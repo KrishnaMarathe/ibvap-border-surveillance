@@ -1,0 +1,22 @@
+STEP 25 — ANALYTICS & REPORTS
+
+Added a real-data Analytics & Reports module.
+
+Features:
+- Date period filters: Today, Last 7 Days, Last 30 Days, All Records, Custom.
+- BOP, camera and severity filters.
+- Operational summary: alerts, priority alerts, incidents, human detections, vehicle detections, active cameras.
+- Alert and incident trend chart.
+- Alert-type distribution.
+- Severity distribution.
+- BOP activity / hotspot ranking.
+- Camera and AI health/status table.
+- Cumulative person/vehicle totals and presence durations from real camera metrics.
+- Detailed Alerts / Incidents report switch.
+- CSV export of the currently filtered detailed report.
+- Print-friendly report view.
+- Role/scope authorization is preserved.
+- No seeded/demo operational statistics or fake charts.
+
+Important:
+Date filters apply to timestamped Alerts and Incidents. Existing camera presence metrics are cumulative because the current browser prototype stores cumulative camera counters, not historical samples.

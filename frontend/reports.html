@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090909" />
+  <title>Analytics & Reports · SSB Smart Border</title>
+  <link rel="stylesheet" href="css/reports.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <main class="reports-app">
+    <header class="topbar">
+      <button id="homeButton" class="back-btn" type="button" aria-label="Back to Command Home">←</button>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">↗</div>
+        <div><strong>Analytics & Reports</strong><small>SSB Smart Border</small></div>
+      </div>
+      <div class="scope-chip"><span>AUTHORIZED SCOPE</span><strong id="scopeText">—</strong></div>
+    </header>
+
+    <section class="page-shell">
+      <section class="toolbar" aria-label="Report filters">
+        <label><span>PERIOD</span><select id="periodFilter"><option value="today">Today</option><option value="7d">Last 7 Days</option><option value="30d">Last 30 Days</option><option value="all">All Records</option><option value="custom">Custom</option></select></label>
+        <label class="custom-date" id="fromWrap" hidden><span>FROM</span><input id="fromDate" type="date" /></label>
+        <label class="custom-date" id="toWrap" hidden><span>TO</span><input id="toDate" type="date" /></label>
+        <label><span>BOP</span><select id="bopFilter"><option value="all">All BOPs</option></select></label>
+        <label><span>CAMERA</span><select id="cameraFilter"><option value="all">All Cameras</option></select></label>
+        <label><span>SEVERITY</span><select id="severityFilter"><option value="all">All Severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+        <button id="resetFilters" class="secondary-btn dark" type="button">Reset</button>
+        <button id="exportCsv" class="primary-btn" type="button">Export CSV</button>
+        <button id="printReport" class="secondary-btn" type="button">Print</button>
+      </section>
+
+      <section class="summary-grid" aria-label="Operational summary">
+        <article><span>ALERTS</span><strong id="alertCount">0</strong><small id="alertOpenText">0 open</small></article>
+        <article><span>CRITICAL / HIGH</span><strong id="priorityCount">0</strong><small>priority alerts</small></article>
+        <article><span>INCIDENTS</span><strong id="incidentCount">0</strong><small id="activeIncidentText">0 active</small></article>
+        <article><span>HUMAN DETECTIONS</span><strong id="humanCount">0</strong><small>alert events</small></article>
+        <article><span>VEHICLE DETECTIONS</span><strong id="vehicleCount">0</strong><small>alert events</small></article>
+        <article><span>ACTIVE CAMERAS</span><strong id="onlineCameraCount">0</strong><small id="configuredCameraText">0 configured</small></article>
+      </section>
+
+      <section class="analytics-grid">
+        <article class="panel trend-panel">
+          <div class="panel-head"><div><span class="eyebrow">EVENT TREND</span><h2>Alerts & Incidents</h2></div><span id="trendRange" class="panel-note">—</span></div>
+          <div class="chart-wrap"><canvas id="trendChart" height="240" aria-label="Alert and incident trend chart"></canvas><div id="trendEmpty" class="chart-empty" hidden>No events in this period.</div></div>
+          <div class="legend"><span><i class="legend-dot alerts"></i>Alerts</span><span><i class="legend-dot incidents"></i>Incidents</span></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><div><span class="eyebrow">THREAT MIX</span><h2>Alert Types</h2></div></div>
+          <div id="typeBars" class="bar-list"></div>
+          <div id="typeEmpty" class="chart-empty compact" hidden>No alerts in this period.</div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><div><span class="eyebrow">PRIORITY</span><h2>Severity Distribution</h2></div></div>
+          <div id="severityBars" class="bar-list severity-list"></div>
+          <div id="severityEmpty" class="chart-empty compact" hidden>No alerts in this period.</div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><div><span class="eyebrow">HOTSPOTS</span><h2>BOP Activity</h2></div></div>
+          <div id="bopBars" class="bar-list"></div>
+          <div id="bopEmpty" class="chart-empty compact" hidden>No BOP activity in this period.</div>
+        </article>
+      </section>
+
+      <section class="panel camera-panel">
+        <div class="panel-head"><div><span class="eyebrow">CAMERA / AI ANALYTICS</span><h2>Authorized Camera Status</h2></div><span id="healthUpdated" class="panel-note">—</span></div>
+        <div class="camera-summary" id="cameraSummary"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Camera</th><th>BOP</th><th>Feed</th><th>AI</th><th>Total Persons*</th><th>Total Vehicles*</th><th>Person Presence*</th><th>Vehicle Presence*</th><th>Active Issues</th></tr></thead>
+            <tbody id="cameraTableBody"></tbody>
+          </table>
+          <div id="cameraEmpty" class="table-empty" hidden>No authorized cameras are configured.</div>
+        </div>
+        <p class="footnote">* Camera totals and presence durations are cumulative values stored by the live monitoring module; date filters apply to event reports, not these cumulative counters.</p>
+      </section>
+
+      <section class="panel report-panel">
+        <div class="panel-head report-head"><div><span class="eyebrow">DETAILED REPORT</span><h2>Security Event Log</h2></div><div class="report-switch" role="group" aria-label="Report type"><button class="switch-btn active" data-view="alerts" type="button">Alerts</button><button class="switch-btn" data-view="incidents" type="button">Incidents</button></div></div>
+        <div class="table-wrap report-table-wrap">
+          <table>
+            <thead id="reportTableHead"></thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+          <div id="reportEmpty" class="table-empty" hidden>No real records match the selected filters.</div>
+        </div>
+        <div class="report-footer"><span id="recordCountText">0 records</span><span id="generatedText">—</span></div>
+      </section>
+    </section>
+  </main>
+  <script src="js/reports.js"></script>
+</body>
+</html>

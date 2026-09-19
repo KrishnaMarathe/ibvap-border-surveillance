@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090909" />
+  <title>SSB Incident Centre</title>
+  <link rel="stylesheet" href="css/incidents.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <main class="incident-app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="shield" aria-hidden="true">
+          <svg viewBox="0 0 64 72"><path d="M32 3 56 12v18c0 17-10.5 30.5-24 38C18.5 60.5 8 47 8 30V12L32 3Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 35 28 43 45 25" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><strong>SSB Smart Border</strong><span>Incident Centre</span></div>
+      </div>
+      <div class="top-actions">
+        <div class="scope-chip"><span id="officerText">OFFICER</span><strong id="scopeText">Authorized Area</strong></div>
+        <button id="homeButton" class="dark-button" type="button">← Command Home</button>
+      </div>
+    </header>
+
+    <section class="page">
+      <div class="title-row">
+        <div><span class="eyebrow">INCIDENT CENTRE</span><h1>Security incidents</h1></div>
+        <div class="summary-grid" aria-label="Incident summary">
+          <div class="summary"><span>OPEN</span><strong id="openCount">0</strong></div>
+          <div class="summary"><span>INVESTIGATING</span><strong id="investigatingCount">0</strong></div>
+        </div>
+      </div>
+
+      <section class="filters" aria-label="Incident filters">
+        <select id="typeFilter" aria-label="Incident type">
+          <option value="all">All incident types</option>
+          <option value="human">Human</option>
+          <option value="vehicle">Vehicle</option>
+          <option value="border-crossing">Border Crossing</option>
+          <option value="restricted-entry">Restricted Zone</option>
+          <option value="loitering">Loitering</option>
+          <option value="unusual-stop">Unusual Vehicle Stop</option>
+          <option value="crowd">Crowd</option>
+          <option value="group-intrusion">Group Intrusion</option>
+          <option value="night-movement">Night Movement</option>
+        </select>
+        <select id="bopFilter" aria-label="BOP"><option value="all">All BOPs</option></select>
+        <select id="cameraFilter" aria-label="Camera"><option value="all">All Cameras</option></select>
+        <select id="statusFilter" aria-label="Status">
+          <option value="all">All status</option>
+          <option value="open">Open</option>
+          <option value="investigating">Investigating</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <button id="resetFilters" class="outline-button" type="button">Reset</button>
+      </section>
+
+      <section class="incidents-layout">
+        <div class="incidents-panel">
+          <div class="panel-head"><strong>Incidents</strong><span id="visibleCount">0</span></div>
+          <div id="incidentsList" class="incidents-list"></div>
+          <div id="emptyState" class="empty-state" hidden><strong>No incidents</strong><span>No authorized incident matches the selected filters.</span></div>
+        </div>
+
+        <aside class="details-panel" id="detailsPanel">
+          <div class="details-empty" id="detailsEmpty"><strong>Select an incident</strong><span>Click an incident to review the case.</span></div>
+          <div id="detailsContent" hidden>
+            <div class="details-head">
+              <div><span class="eyebrow">INCIDENT DETAILS</span><h2 id="detailTitle">Incident</h2><span class="incident-number" id="detailNumber"></span></div>
+              <span class="status-badge open" id="detailStatus">OPEN</span>
+            </div>
+
+            <div class="detail-grid" id="detailGrid"></div>
+
+            <section class="evidence-section">
+              <div class="section-head"><strong>Evidence</strong></div>
+              <img id="evidenceImage" class="evidence-image" alt="Incident camera evidence" hidden />
+              <div id="evidenceEmpty" class="evidence-empty">No camera snapshot was captured for this incident.</div>
+              <div id="incidentVideoState" class="incident-video-state">Video evidence unavailable.</div>
+              <div id="incidentVideoGrid" class="incident-video-grid" hidden>
+                <div class="incident-video-item"><span>BEFORE EVENT</span><video id="incidentVideoPre" controls playsinline preload="metadata"></video></div>
+                <div class="incident-video-item"><span>AFTER EVENT</span><video id="incidentVideoPost" controls playsinline preload="metadata"></video></div>
+              </div>
+            </section>
+
+            <section class="notes-section">
+              <div class="section-head"><strong>Investigation notes</strong></div>
+              <div id="notesList" class="notes-list"></div>
+              <div id="notesEmpty" class="notes-empty">No notes added.</div>
+              <div class="note-compose">
+                <textarea id="noteInput" rows="3" maxlength="500" placeholder="Add investigation note..."></textarea>
+                <button id="addNote" class="outline-button" type="button">Add Note</button>
+              </div>
+            </section>
+
+            <div class="detail-actions">
+              <button id="viewTrackButton" class="outline-button" type="button" hidden>View Track</button>
+              <button id="markInvestigating" class="outline-button" type="button">Start Investigation</button>
+              <button id="markResolved" class="primary-button" type="button">Resolve Incident</button>
+              <button id="reopenIncident" class="outline-button" type="button" hidden>Reopen</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </section>
+  </main>
+  <script src="js/incidents.js"></script>
+</body>
+</html>

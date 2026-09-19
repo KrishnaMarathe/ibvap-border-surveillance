@@ -1,0 +1,9 @@
+STEP 10 — FRONTIER BOP CAMERA HIERARCHY + CLEAN UI
+
+Frontier HQ Live Cameras now opens a BOP selection page first.
+No camera feeds or incident feed are shown on the Frontier overview.
+Open BOP shows only cameras and alerts belonging to that exact BOP.
+State Command keeps State -> District -> Cameras behavior.
+Camera monitoring UI was simplified by removing repeated descriptions and instruction panels.
+Existing person/vehicle detection, stable counts, border crossing and restricted-zone alerts are retained.
+No dummy operational data was added.

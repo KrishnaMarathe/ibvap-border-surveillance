@@ -1,0 +1,10 @@
+STEP 18 - AUTOMATIC EVENT VIDEO EVIDENCE
+
+- Browser/USB cameras keep a rolling pre-event recording segment.
+- Security alerts automatically save available pre-event evidence and record ~5 seconds after the event.
+- Alert Centre shows BEFORE EVENT / AFTER EVENT players.
+- Incident Centre reuses the same video evidence.
+- Binary video is stored in IndexedDB; alert/incident records store only clip keys/metadata.
+- Old clip blobs are automatically capped to reduce browser storage pressure.
+- No dummy video or fabricated evidence is created.
+- RTSP/IP exact pre/post clip generation remains a backend task for the production architecture.

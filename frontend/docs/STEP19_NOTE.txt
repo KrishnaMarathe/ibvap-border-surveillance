@@ -1,0 +1,22 @@
+STEP 19 — MULTI-CAMERA TRACKING
+
+Added a real-data-only cross-camera correlation layer.
+
+Core behavior
+- Each stable local person/vehicle track receives a GLOBAL TRACK ID (MCT-...).
+- A later detection on another authorized camera is correlated only when the match passes a threshold.
+- Matching uses object type, time gap, command-area proximity, vehicle class, ANPR plate when available, and a lightweight visual appearance signature.
+- Simultaneous detections on different cameras are not automatically linked; a minimum transition gap helps prevent duplicated browser-source feeds from being treated as travel.
+- Exact matching number plates are a strong vehicle identity signal; conflicting known plates/classes are rejected.
+- No dummy/global tracks are seeded.
+
+UI
+- New dashboard module: Multi-Camera Tracking.
+- Shows active/recent person and vehicle global tracks.
+- Shows camera path such as CAM-01 -> CAM-03 -> CAM-07.
+- Each camera transition shows correlation confidence.
+- Alerts and incidents retain the GLOBAL TRACK ID.
+- Role scope is enforced; a user sees only path steps from authorized cameras.
+
+Prototype limitation
+This browser build uses a compact visual appearance signature rather than a trained person Re-ID embedding model. Production RTSP/IP deployment should move correlation to the backend and use dedicated Re-ID embeddings, camera topology/travel-time constraints and durable server storage.

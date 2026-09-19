@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090909" />
+  <title>SSB Alert Centre</title>
+  <link rel="stylesheet" href="css/alerts.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <main class="alert-app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="shield" aria-hidden="true">
+          <svg viewBox="0 0 64 72"><path d="M32 3 56 12v18c0 17-10.5 30.5-24 38C18.5 60.5 8 47 8 30V12L32 3Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 35 28 43 45 25" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><strong>SSB Smart Border</strong><span>Alert Centre</span></div>
+      </div>
+      <div class="top-actions">
+        <div class="scope-chip"><span id="officerText">OFFICER</span><strong id="scopeText">Authorized Area</strong></div>
+        <button id="homeButton" class="dark-button" type="button">← Command Home</button>
+      </div>
+    </header>
+
+    <section class="page">
+      <div class="title-row">
+        <div><span class="eyebrow">ALERT CENTRE</span><h1>Security alerts</h1></div>
+        <div class="summary"><span>OPEN</span><strong id="openCount">0</strong></div>
+      </div>
+
+      <section class="filters" aria-label="Alert filters">
+        <select id="typeFilter" aria-label="Alert type">
+          <option value="all">All alert types</option>
+          <option value="human">Human</option>
+          <option value="vehicle">Vehicle</option>
+          <option value="animal">Animal</option>
+          <option value="border-crossing">Border Crossing</option>
+          <option value="restricted-entry">Restricted Zone</option>
+          <option value="loitering">Loitering</option>
+          <option value="unusual-stop">Unusual Vehicle Stop</option>
+          <option value="crowd">Crowd</option>
+          <option value="group-intrusion">Group Intrusion</option>
+          <option value="night-movement">Night Movement</option>
+          <option value="camera-offline">Camera Offline</option>
+          <option value="camera-frozen">Frozen Feed</option>
+          <option value="camera-obstructed">Camera Obstruction</option>
+          <option value="camera-blur">Camera Blur</option>
+          <option value="ai-error">AI Error</option>
+        </select>
+        <select id="bopFilter" aria-label="BOP"><option value="all">All BOPs</option></select>
+        <select id="cameraFilter" aria-label="Camera"><option value="all">All Cameras</option></select>
+        <select id="severityFilter" aria-label="Severity">
+          <option value="all">All severity</option>
+          <option value="critical">Critical</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <select id="statusFilter" aria-label="Status">
+          <option value="all">All status</option>
+          <option value="open">Open</option>
+          <option value="reviewed">Reviewed</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <button id="resetFilters" class="outline-button" type="button">Reset</button>
+      </section>
+
+      <section class="alerts-layout">
+        <div class="alerts-panel">
+          <div class="panel-head"><strong>Alerts</strong><span id="visibleCount">0</span></div>
+          <div id="alertsList" class="alerts-list"></div>
+          <div id="emptyState" class="empty-state" hidden><strong>No alerts</strong><span>No real camera alert matches the selected filters.</span></div>
+        </div>
+
+        <aside class="details-panel" id="detailsPanel">
+          <div class="details-empty" id="detailsEmpty"><strong>Select an alert</strong><span>Click an alert to view details.</span></div>
+          <div id="detailsContent" hidden>
+            <div class="details-head">
+              <div><span class="eyebrow">ALERT DETAILS</span><h2 id="detailTitle">Alert</h2></div>
+              <div class="detail-badges"><span class="severity-badge medium" id="detailSeverity">MEDIUM</span><span class="status-badge open" id="detailStatus">OPEN</span></div>
+            </div>
+            <section class="alert-snapshot-block" aria-label="Event snapshot">
+              <div class="snapshot-head"><span>EVENT SNAPSHOT</span><small>Captured automatically when the alert was generated</small></div>
+              <img id="alertSnapshot" class="alert-snapshot" alt="Automatic alert snapshot" hidden />
+              <div id="alertSnapshotEmpty" class="alert-snapshot-empty">Snapshot unavailable for this alert.</div>
+            </section>
+            <section id="plateEvidenceBlock" class="alert-snapshot-block" aria-label="Number plate evidence" hidden>
+              <div class="snapshot-head"><span>NUMBER PLATE CROP</span><small id="plateEvidenceText">Best frame from the vehicle track</small></div>
+              <img id="plateSnapshot" class="alert-snapshot" alt="Detected number plate crop" />
+            </section>
+            <section class="alert-video-block" aria-label="Event video evidence">
+              <div class="snapshot-head"><span>EVENT VIDEO</span><small id="alertVideoState">Pre/post clip evidence</small></div>
+              <div id="alertVideoPending" class="alert-video-empty">Video evidence unavailable for this alert.</div>
+              <div id="alertVideoGrid" class="alert-video-grid" hidden>
+                <div class="video-evidence-item"><span>BEFORE EVENT</span><video id="alertVideoPre" controls playsinline preload="metadata"></video></div>
+                <div class="video-evidence-item"><span>AFTER EVENT</span><video id="alertVideoPost" controls playsinline preload="metadata"></video></div>
+              </div>
+            </section>
+            <pre id="detailBody" class="detail-body"></pre>
+            <div class="detail-actions">
+              <button id="viewTrackButton" class="outline-button" type="button" hidden>View Track</button>
+              <button id="incidentButton" class="primary-button" type="button">Create Incident</button>
+              <button id="markReviewed" class="outline-button" type="button">Mark Reviewed</button>
+              <button id="markResolved" class="primary-button" type="button">Resolve</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </section>
+  </main>
+  <script src="js/alerts.js"></script>
+</body>
+</html>

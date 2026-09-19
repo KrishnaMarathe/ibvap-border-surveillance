@@ -1,0 +1,13 @@
+STEP 12 - ALERT CENTRE
+
+Added a dedicated Alerts page connected to the existing real detection alert store.
+
+Features:
+- Authorized alerts only (role-scoped)
+- Human, Vehicle, Border Crossing, Restricted Zone filters
+- BOP and Camera filters
+- Open / Reviewed / Resolved status
+- One-line alert list
+- Click alert for full details
+- Real dashboard Open Alerts count
+- No seeded/dummy alerts

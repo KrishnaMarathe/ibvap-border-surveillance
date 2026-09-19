@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090909" />
+  <title>Multi-Camera Tracking · SSB Command Centre</title>
+  <link rel="stylesheet" href="css/multi-camera.css" />
+  <link rel="stylesheet" href="css/expandable-tabs.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <main class="tracking-app">
+    <header class="tracking-header">
+      <div class="brand-lockup">
+        <div class="brand-mark">SSB</div>
+        <div><strong>Smart Border Surveillance</strong><span>Multi-Camera Tracking</span></div>
+      </div>
+      <div class="header-actions">
+        <div class="scope-chip"><span id="officerText">Officer</span><strong id="scopeText">Authorized Area</strong></div>
+        <button id="homeButton" class="ghost-button" type="button">← Command Home</button>
+      </div>
+    </header>
+
+    <section class="hero-row">
+      <div><span class="eyebrow">CROSS-CAMERA TRACKING</span><h1>Movement Trails</h1></div>
+      <div class="summary-grid">
+        <div class="summary-card"><span>ACTIVE</span><strong id="activeCount">0</strong></div>
+        <div class="summary-card"><span>PERSONS</span><strong id="personCount">0</strong></div>
+        <div class="summary-card"><span>VEHICLES</span><strong id="vehicleCount">0</strong></div>
+        <div class="summary-card emphasis"><span>MULTI-CAMERA</span><strong id="multiCount">0</strong></div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="filter-buttons" role="group" aria-label="Track type filter">
+        <button class="filter-button active" data-type="all" type="button">All</button>
+        <button class="filter-button" data-type="person" type="button">Persons</button>
+        <button class="filter-button" data-type="vehicle" type="button">Vehicles</button>
+      </div>
+      <select id="cameraFilter" aria-label="Camera filter"><option value="all">All Cameras</option></select>
+    </section>
+
+    <section class="command-shortcuts" aria-label="Command shortcuts">
+      <div id="commandShortcuts"></div>
+    </section>
+
+    <section id="trackingList" class="tracking-list"></section>
+    <section id="emptyState" class="empty-state">
+      <strong>No cross-camera tracks yet</strong>
+      <span>Tracks appear after real person or vehicle detections.</span>
+    </section>
+  </main>
+  <script src="components/ui/expandable-tabs.js"></script>
+  <script src="js/multi-camera.js"></script>
+</body>
+</html>

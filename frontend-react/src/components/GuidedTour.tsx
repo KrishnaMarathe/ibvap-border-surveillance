@@ -1,0 +1,13 @@
+import { ArrowRight, Compass, X } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { session } from "../lib/api";
+
+const steps=[
+ ["Command centre","See the role-specific operational picture and priority work.","/dashboard"],
+ ["Live video analytics","Open authorised feeds, camera health and the CCTV wall.","/cameras"],
+ ["Security alerts","Review severity, evidence, track IDs and alert status.","/alerts"],
+ ["Incident command","Follow response, notes, escalation and dispatch workflow.","/incidents"],
+ ["Border intelligence map","Locate configured BOPs, cameras and current operational coverage.","/map"],
+] as const;
+export function GuidedTour(){const[open,setOpen]=useState(false),[step,setStep]=useState(0),navigate=useNavigate(),role=session()?.role;const allowed=role==="force-hq"?[steps[0],steps[4],["Command activity","Review audited operational activity across the command hierarchy.","/activity"],["Intelligence reports","Review national trends and report exports.","/reports"]] : role==="frontier-hq"||role==="state-command"?steps.filter(([, ,path])=>path!=="/cameras"):steps;function next(){const upcoming=step+1;if(upcoming>=allowed.length){setOpen(false);return}setStep(upcoming);navigate(allowed[upcoming][2])}return <>{<button onClick={()=>{setStep(0);setOpen(true);navigate(allowed[0][2])}} className="hidden items-center gap-2 rounded-xl border border-violet/40 px-3 py-2 text-xs font-black text-violet lg:flex"><Compass size={15}/>Guided tour</button>}{open&&<div className="fixed inset-0 z-[90] grid place-items-end bg-black/60 p-4 sm:place-items-center"><section className="w-full max-w-md rounded-3xl border border-violet/45 bg-[#091c34] p-6 shadow-2xl"><div className="flex items-start justify-between gap-3"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-violet/15 text-violet"><Compass/></span><button onClick={()=>setOpen(false)} className="rounded-lg p-2 text-slate-400"><X size={18}/></button></div><p className="mt-6 text-xs font-black tracking-[.2em] text-teal">GUIDED TOUR · {step+1}/{allowed.length}</p><h2 className="mt-2 text-2xl font-black">{allowed[step][0]}</h2><p className="mt-3 leading-7 text-slate-300">{allowed[step][1]}</p><div className="mt-7 flex gap-2"><button onClick={()=>setOpen(false)} className="rounded-xl border border-white/15 px-4 py-3 text-sm font-black">Exit</button><button onClick={next} className="ml-auto flex items-center gap-2 rounded-xl bg-teal px-4 py-3 text-sm font-black text-ink">{step===allowed.length-1?"Finish tour":"Next"}<ArrowRight size={16}/></button></div></section></div>}</>}

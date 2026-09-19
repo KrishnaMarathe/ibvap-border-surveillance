@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090909" />
+  <title>SSB Smart Border Surveillance System</title>
+  <link rel="stylesheet" href="css/login.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero-panel" aria-label="SSB Border Surveillance System">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 72" role="img">
+            <path d="M32 3 56 12v18c0 17-10.5 30.5-24 38C18.5 60.5 8 47 8 30V12L32 3Z" fill="none" stroke="currentColor" stroke-width="3"/>
+            <path d="M20 35 28 43 45 25" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1>SSB Smart Border<br/>Surveillance System</h1>
+      </div>
+
+      <div class="access-overview" aria-label="Access overview">
+        <h3>Access Overview</h3>
+        <div class="access-list">
+          <div class="access-item"><span>Force HQ</span><strong>All authorized areas</strong></div>
+          <div class="access-item"><span>Frontier HQ</span><strong>Assigned frontier</strong></div>
+          <div class="access-item"><span>State Command</span><strong>Assigned state</strong></div>
+          <div class="access-item"><span>BOP / Field Unit</span><strong>Assigned BOP</strong></div>
+        </div>
+      </div>
+
+      <div class="border-graphic" aria-hidden="true">
+        <div class="scan-line"></div>
+        <div class="watch-post p1"><span></span></div>
+        <div class="watch-post p2"><span></span></div>
+        <div class="watch-post p3"><span></span></div>
+        <div class="mountain m1"></div>
+        <div class="mountain m2"></div>
+        <div class="mountain m3"></div>
+      </div>
+    </section>
+
+    <section class="login-panel" aria-label="Secure command access">
+      <div class="login-wrap">
+        <div class="mobile-brand">
+          <div class="mini-shield">✓</div>
+          <span>SSB Border Surveillance</span>
+        </div>
+
+        <h2>Secure Command Access</h2>
+
+        <form id="loginForm" novalidate>
+          <label for="accessLevel">Role</label>
+          <div class="field select-field">
+            <select id="accessLevel" name="accessLevel" required>
+              <option value="" selected disabled>Select role</option>
+              <option value="force-hq">Force Headquarters</option>
+              <option value="frontier-hq">Frontier Headquarters</option>
+              <option value="state-command">State Command Centre</option>
+              <option value="bop">BOP / Field Unit</option>
+            </select>
+          </div>
+
+          <label for="officerId">Officer ID</label>
+          <div class="field">
+            <span class="field-icon" aria-hidden="true">ID</span>
+            <input id="officerId" name="officerId" type="text" autocomplete="username" placeholder="Enter Officer ID" required />
+          </div>
+
+          <label for="password">Password</label>
+          <div class="field">
+            <span class="field-icon lock" aria-hidden="true">●</span>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter Password" required />
+            <button class="show-password" id="togglePassword" type="button" aria-label="Show password">Show</button>
+          </div>
+
+          <label class="remember"><input type="checkbox" id="remember" /> <span>Remember this device</span></label>
+
+          <button class="primary-button" type="submit">
+            <span>Login</span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/login.js"></script>
+</body>
+</html>

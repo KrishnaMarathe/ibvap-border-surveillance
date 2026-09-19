@@ -1,0 +1,12 @@
+STEP 16 - CAMERA TAMPER + SYSTEM HEALTH
+
+Added real browser/USB health checks for:
+- camera offline/disconnection
+- frozen video
+- possible covered/black lens
+- persistent blur
+- AI processing failure
+
+System Health is now a working dashboard module.
+Health faults generate deduplicated technical alerts and do not automatically create security incidents.
+No dummy camera-health events are generated.

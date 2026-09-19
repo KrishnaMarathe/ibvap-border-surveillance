@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090909" />
+  <title>Camera Setup · SSB Command Centre</title>
+  <link rel="stylesheet" href="css/camera-setup.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <main class="setup-app">
+    <header class="setup-header">
+      <div class="brand-lockup">
+        <div class="brand-shield" aria-hidden="true">
+          <svg viewBox="0 0 64 72">
+            <path d="M32 3 56 12v18c0 17-10.5 30.5-24 38C18.5 60.5 8 47 8 30V12L32 3Z" fill="none" stroke="currentColor" stroke-width="3"/>
+            <path d="M20 35 28 43 45 25" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div><strong>SSB Smart Border</strong><span>Camera Setup</span></div>
+      </div>
+      <div class="header-actions">
+        <div class="scope-chip"><span id="officerText">Officer</span><strong id="scopeText">Authorized Area</strong></div>
+        <button class="back-button" id="backButton" type="button">← Command Home</button>
+      </div>
+    </header>
+
+    <section class="page-intro">
+      <div>
+        <span class="eyebrow">STEP 04 · CAMERA REGISTRATION</span>
+        <h1>Connect cameras to the correct BOP</h1>
+        <p>Register only real camera sources. Live video and AI processing are connected in the next steps.</p>
+      </div>
+      <div class="total-card"><span>CONFIGURED</span><strong id="configuredTotal">0</strong><small>cameras in your view</small></div>
+    </section>
+
+    <section class="setup-layout">
+      <aside class="area-card">
+        <div class="card-heading"><span class="eyebrow">CAMERA LOCATION</span><h2>Choose BOP</h2></div>
+
+        <div class="fixed-scope" id="fixedScope" hidden>
+          <span>Assigned BOP</span>
+          <strong id="fixedBop">—</strong>
+          <small id="fixedPath">—</small>
+        </div>
+
+        <div id="areaSelectors">
+          <label class="selector-row" id="stateRow">
+            <span>State</span>
+            <select id="stateSelect"><option value="">Select state</option></select>
+          </label>
+          <label class="selector-row" id="districtRow">
+            <span>District</span>
+            <select id="districtSelect" disabled><option value="">Select district</option></select>
+          </label>
+          <label class="selector-row" id="bopRow">
+            <span>BOP</span>
+            <select id="bopSelect" disabled><option value="">Select BOP</option></select>
+          </label>
+        </div>
+
+        <div class="area-message" id="areaMessage">Select an authorized BOP to manage its cameras.</div>
+        <a class="map-link" id="mapLink" href="border-map.html">Open Live Border Map →</a>
+      </aside>
+
+      <section class="camera-panel">
+        <div class="panel-top">
+          <div>
+            <span class="eyebrow">REAL CAMERA SOURCES</span>
+            <h2 id="cameraHeading">Cameras</h2>
+            <p id="cameraSubheading">Choose a BOP first.</p>
+          </div>
+          <button class="primary-button" id="addCameraButton" type="button" disabled>+ Add Camera</button>
+        </div>
+
+        <div class="camera-grid" id="cameraGrid"></div>
+        <div class="empty-state" id="emptyCameraState">
+          <div class="camera-symbol" aria-hidden="true">▣</div>
+          <strong>No camera configured</strong>
+          <p>Add the first approved CCTV / IP / USB camera for this BOP.</p>
+        </div>
+      </section>
+    </section>
+
+    <dialog id="cameraDialog" class="camera-dialog">
+      <form method="dialog" id="cameraForm">
+        <div class="dialog-header">
+          <div><span class="eyebrow">NEW CAMERA</span><h2>Register camera</h2></div>
+          <button class="close-button" value="cancel" formnovalidate aria-label="Close">×</button>
+        </div>
+
+        <div class="target-box"><span>ASSIGN TO</span><strong id="dialogTarget">—</strong></div>
+
+        <div class="form-grid">
+          <label><span>Camera ID</span><input id="cameraId" placeholder="Example: CAM-01" maxlength="32" required /></label>
+          <label><span>Camera Name</span><input id="cameraName" placeholder="Example: Gate Camera" maxlength="60" required /></label>
+          <label class="wide"><span>Source Type</span>
+            <select id="sourceType" required>
+              <option value="browser">Browser / USB Webcam</option>
+              <option value="rtsp">RTSP Camera</option>
+              <option value="mjpeg">IP / MJPEG Camera</option>
+            </select>
+          </label>
+          <label class="wide" id="sourceValueRow"><span id="sourceValueLabel">Camera Source</span><input id="sourceValue" placeholder="browser://default" /></label>
+          <label><span>Map Latitude <em>optional</em></span><input id="cameraLatitude" type="number" step="any" min="-90" max="90" placeholder="e.g. 29.5821" /></label>
+          <label><span>Map Longitude <em>optional</em></span><input id="cameraLongitude" type="number" step="any" min="-180" max="180" placeholder="e.g. 80.2187" /></label>
+          <label class="wide"><span>Camera Position / Note <em>optional</em></span><input id="cameraNote" placeholder="Example: Main gate facing border road" maxlength="100" /></label>
+        </div>
+
+        <p class="privacy-note" id="sourceHint">Browser/USB cameras will be selected from the computer when live viewing is added.</p>
+        <p class="form-message" id="cameraFormMessage" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="secondary-button" value="cancel" formnovalidate>Cancel</button>
+          <button class="primary-button" id="saveCameraButton" value="default">Save Camera</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="testDialog" class="camera-dialog test-dialog">
+      <div class="dialog-header">
+        <div><span class="eyebrow">LOCAL CAMERA TEST</span><h2 id="testTitle">Camera preview</h2></div>
+        <button class="close-button" id="closeTestButton" type="button">×</button>
+      </div>
+      <div class="preview-box"><video id="cameraPreview" autoplay muted playsinline></video><div id="previewMessage">Requesting camera permission…</div></div>
+      <p class="privacy-note">This test is local to your browser. The preview is not uploaded or stored.</p>
+    </dialog>
+
+    <dialog id="locationDialog" class="camera-dialog">
+      <form method="dialog" id="locationForm">
+        <div class="dialog-header"><div><span class="eyebrow">MAP LOCATION</span><h2 id="locationTitle">Camera location</h2></div><button class="close-button" value="cancel" formnovalidate>×</button></div>
+        <p class="privacy-note">Enter the approved camera coordinates. Incident pins use this location. No location is guessed automatically.</p>
+        <div class="form-grid"><label><span>Latitude</span><input id="locationLatitude" type="number" step="any" min="-90" max="90" required /></label><label><span>Longitude</span><input id="locationLongitude" type="number" step="any" min="-180" max="180" required /></label></div>
+        <p class="form-message" id="locationFormMessage"></p>
+        <div class="dialog-actions"><button class="secondary-button" value="cancel" formnovalidate>Cancel</button><button class="primary-button" value="default">Save Location</button></div>
+      </form>
+    </dialog>
+  </main>
+
+  <script src="js/camera-setup.js"></script>
+</body>
+</html>

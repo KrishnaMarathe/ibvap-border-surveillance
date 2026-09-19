@@ -1,0 +1,3 @@
+STEP 3 READY
+Border Map -> State -> District -> BOP hierarchy is functional.
+No BOP records are preloaded. Add only approved BOP data through the interface.

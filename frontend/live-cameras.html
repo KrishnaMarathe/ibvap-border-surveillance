@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090909" />
+  <title>Live Cameras · SSB Command Centre</title>
+  <link rel="stylesheet" href="css/live-cameras.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <main class="monitor-app">
+    <header class="monitor-header">
+      <div class="brand-lockup">
+        <div class="brand-mark">SSB</div>
+        <div>
+          <strong>Smart Border Surveillance</strong>
+          <span>Camera Monitoring</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="scope-chip"><span id="officerText">Officer</span><strong id="scopeText">Authorized Area</strong></div>
+        <button id="districtsButton" class="ghost-button" type="button" hidden>← Back</button>
+        <button id="homeButton" class="ghost-button" type="button">← Command Home</button>
+      </div>
+    </header>
+
+    <section class="hero-row">
+      <div>
+        <span class="eyebrow">LIVE CAMERAS</span>
+        <h1 id="heroTitle">Cameras</h1>
+        <p id="heroDescription" hidden></p>
+      </div>
+      <div id="topActions" class="top-actions">
+        <div class="status-box"><span>CAMERAS</span><strong id="configuredCount">0</strong></div>
+        <div class="status-box"><span>OPEN</span><strong id="viewingCount">0</strong></div>
+        <button id="openAllButton" class="primary-button" type="button">Open All</button>
+        <button id="stopAllButton" class="secondary-button" type="button">Stop All</button>
+        <button id="wallModeButton" class="secondary-button" type="button">Command Wall</button>
+      </div>
+    </section>
+
+    <section id="stateDistrictView" class="district-browser" hidden>
+      <div class="district-browser-head">
+        <h2 id="districtBrowserTitle">Select</h2>
+        <div class="district-summary">
+          <span id="districtSummaryLabel">TOTAL</span>
+          <strong id="districtCount">0</strong>
+        </div>
+      </div>
+      <div id="districtGrid" class="district-grid"></div>
+      <div id="districtEmpty" class="empty-state" hidden>
+        <strong id="districtEmptyTitle">Nothing configured</strong>
+      </div>
+    </section>
+
+    <section id="cameraWorkspace" class="workspace-grid">
+      <section class="feeds-panel">
+        <div class="panel-head">
+          <h2 id="feedsPanelTitle">Camera feeds</h2>
+          <a href="camera-setup.html" class="setup-link">Camera Setup</a>
+        </div>
+        <div id="feedsEmpty" class="empty-state" hidden>
+          <strong>No camera configured</strong>
+          <a href="camera-setup.html">Camera Setup</a>
+        </div>
+        <div id="cameraFeedGrid" class="camera-feed-grid"></div>
+      </section>
+
+      <aside class="events-panel">
+        <div class="panel-head sticky-head">
+          <h2 id="eventsPanelTitle">Alerts</h2>
+          <a href="alerts.html" class="alert-centre-link">View all</a>
+          <button id="clearEventsButton" class="ghost-button small-button" type="button">Clear</button>
+        </div>
+        <div id="eventsFeed" class="events-feed"></div>
+        <div id="eventsEmpty" class="empty-state compact-empty">
+          <strong>No alerts</strong>
+        </div>
+      </aside>
+    </section>
+    <button id="wallExitButton" class="secondary-button wall-exit-button" type="button" hidden>Exit Command Wall</button>
+  </main>
+  <script src="js/live-cameras.js"></script>
+</body>
+</html>

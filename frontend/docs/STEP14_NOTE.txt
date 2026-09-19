@@ -1,0 +1,19 @@
+STEP 14 - AI ANALYTICS EXPANSION
+
+Added to the Browser/USB live-camera prototype using real video frames only:
+- Human detection + tracking retained.
+- Vehicle classification retained as separate car/truck/bus/motorcycle/bicycle labels instead of collapsing the live label to VEHICLE.
+- Face detection overlay using BlazeFace. This detects faces; it does not identify a person's identity.
+- ANPR prototype using OCR on confirmed vehicle image crops. A plate is accepted only when OCR matches a strict Indian registration pattern; no fake/fallback plate values are generated.
+- Virtual border and restricted-zone intrusion retained.
+- Suspicious/loitering event after 20 seconds of continuous presence inside a configured restricted zone.
+- Night-time movement event when a confirmed person/vehicle moves materially in a low-light camera scene.
+- Border crossing, restricted entry, loitering and night movement automatically create incidents with available camera evidence.
+- Alerts/Incidents filters understand the new suspicious activity and night movement event types.
+
+IMPORTANT
+- Browser/USB mode performs these prototype analytics in-browser.
+- RTSP/IP production CCTV analytics still require a backend relay/inference service.
+- Face recognition (identity matching) is NOT claimed here. It needs an authorized face-enrolment database plus an embedding/matching model and should be implemented as a separate controlled module.
+- ANPR accuracy depends strongly on camera angle, plate size, blur, lighting and resolution. This build only records OCR results that match a strict plate pattern.
+- No dummy detections, number plates, faces, alerts or incidents are seeded.

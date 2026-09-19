@@ -1,0 +1,13 @@
+STEP 8 CHANGES
+==============
+1. Camera feeds moved to LEFT/main area.
+2. Alert/Event feed moved to RIGHT.
+3. Added per-camera Draw Border rule.
+4. Added per-camera Draw Restricted Zone rule.
+5. Confirmed PERSON/VEHICLE crossing the configured border creates:
+   Border Crossing Alert · CAM-ID
+6. Confirmed PERSON/VEHICLE entering configured restricted zone creates:
+   Restricted Zone Alert · CAM-ID
+7. Alerts remain one-line and expandable for full details.
+8. Rules are real user-configured overlays; no default/dummy security zones are created.
+9. Existing stable person/vehicle counting and role-scoped alerts retained.

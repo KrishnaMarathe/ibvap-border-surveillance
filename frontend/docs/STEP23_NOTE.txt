@@ -1,0 +1,12 @@
+STEP 23 — BORDER MAP WITH LIVE INCIDENT PINS
+
+- Real authorized security incidents appear automatically on the live border map.
+- Pins are created only when the related camera has approved latitude/longitude coordinates.
+- No operational coordinates, incidents, or map pins are seeded or guessed.
+- Active incident pins update from local browser storage every 2 seconds.
+- Pin severity: Critical, High, Medium, Low.
+- Multiple incidents at one camera are grouped into one map pin with a count.
+- Clicking a pin opens incident details, evidence snapshot, camera/BOP, time, status and actions.
+- Camera Setup now supports optional map coordinates and editing location for existing cameras.
+- Old incidents can still be mapped through their current camera registry coordinates.
+- The existing BOP Registry remains accessible from the Border Map.

@@ -1,0 +1,1 @@
+Step 22 adds Crowd Detection and Group Intrusion Detection using stable unique person tracks. Crowd threshold is configurable; group intrusion requires 3 unique persons within 6 seconds. Real detections only.

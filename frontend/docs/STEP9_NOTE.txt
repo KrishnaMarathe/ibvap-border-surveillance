@@ -1,0 +1,12 @@
+STEP 9 — STATE -> DISTRICT -> CAMERA HIERARCHY
+
+State Command behavior changed:
+- State-level Live Cameras page shows district cards only.
+- No camera feed grid is visible at State level.
+- No Incident / Event Feed is visible at State level.
+- Click Open District to enter a district-specific monitoring view.
+- District detail shows only that district's configured cameras and only alerts from those cameras.
+- A Districts button returns to the State district list.
+
+Other roles keep their existing camera behavior.
+Suspicious activity, stable counting, and real-detection-only alert rules remain unchanged.

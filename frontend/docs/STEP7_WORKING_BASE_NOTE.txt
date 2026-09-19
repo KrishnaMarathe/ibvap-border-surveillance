@@ -1,0 +1,19 @@
+SIH 26187 — Working Base Reliability Pass
+==========================================
+
+This build continues from Step 6 Stable Count + Alerts.
+
+Reliability fixes added:
+1. Stable confirmation now requires 3 near-consecutive detections.
+   Old isolated hits cannot accumulate across long gaps and create false totals.
+2. Confirmed tracks stay in memory for 15 seconds to reduce re-counting caused by
+   short detector dropouts or temporary occlusion.
+3. PERSONS NOW / VEHICLES NOW still return to 0 quickly when the object is no
+   longer visible.
+4. Alerts remain detection-only: no motion and no CLEAR alerts.
+5. Alert summary is one line: Human Alert · CAM-ID or Vehicle Alert · CAM-ID.
+6. Alert visibility now follows camera authorization. A BOP/State/Frontier login
+   does not render alerts from cameras outside its allowed scope.
+7. Clear Alerts clears only alerts in the current officer's authorized scope.
+
+No dummy/seeded operational data was added.

@@ -1,0 +1,1 @@
+Step 21 adds configurable person loitering and unusual vehicle-stop detection inside each camera zone, with false-alert reduction, alerts, snapshots/video evidence, and automatic high-severity incidents. No dummy data.

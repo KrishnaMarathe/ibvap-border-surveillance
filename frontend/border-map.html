@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090909" />
+  <title>Live Border Map · SSB Command Centre</title>
+  <link rel="stylesheet" href="css/map.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <main class="map-app">
+    <header class="topbar">
+      <button class="back-btn" id="backButton" type="button" aria-label="Back to command home">←</button>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◆</span><div><strong>Live Border Map</strong><small>Incident intelligence</small></div></div>
+      <div class="scope-chip"><span>AUTHORIZED AREA</span><strong id="scopeText">—</strong></div>
+    </header>
+
+    <section class="page-shell">
+      <section class="stats-row" aria-label="Map summary">
+        <div class="stat"><span>ACTIVE INCIDENTS</span><strong id="activeCount">0</strong></div>
+        <div class="stat"><span>CRITICAL / HIGH</span><strong id="priorityCount">0</strong></div>
+        <div class="stat"><span>MAPPED CAMERAS</span><strong id="mappedCameraCount">0</strong></div>
+        <div class="stat"><span>UNMAPPED INCIDENTS</span><strong id="unmappedCount">0</strong></div>
+      </section>
+
+      <section class="toolbar">
+        <label><span>STATUS</span><select id="statusFilter"><option value="active">Active</option><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option><option value="all">All</option></select></label>
+        <label><span>SEVERITY</span><select id="severityFilter"><option value="all">All</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+        <label><span>BOP</span><select id="bopFilter"><option value="all">All BOPs</option></select></label>
+        <button class="secondary-btn" id="fitButton" type="button">Center Pins</button>
+        <button class="secondary-btn" id="registryButton" type="button">BOP Registry</button>
+      </section>
+
+      <section class="map-layout" id="liveMapView">
+        <section class="map-panel">
+          <div id="incidentMap" class="custom-map" aria-label="Offline operational map with camera and incident pins">
+            <svg id="mapSvg" viewBox="0 0 1000 680" role="img" aria-label="Operational coordinate map"></svg>
+            <div class="map-badge">OFFLINE OPERATIONAL MAP · GPS PINS</div>
+            <div class="map-tooltip" id="mapTooltip" hidden></div>
+          </div>
+          <div class="map-message" id="mapMessage" hidden></div>
+          <div class="map-legend"><span><i class="dot critical"></i>Critical</span><span><i class="dot high"></i>High</span><span><i class="dot medium"></i>Medium</span><span><i class="dot low"></i>Low</span><span><i class="camera-dot"></i>Camera</span></div>
+          <div class="map-note">Schematic basemap · pin positions use configured latitude / longitude</div>
+        </section>
+
+        <aside class="incident-panel">
+          <div class="panel-head"><div><span>INCIDENTS</span><strong id="visibleCount">0</strong></div><button class="text-btn" id="refreshButton" type="button">Refresh</button></div>
+          <div class="incident-list" id="incidentList"></div>
+          <div class="empty-state" id="incidentEmpty"><strong>No matching incidents</strong><span>Real incidents will appear here automatically.</span></div>
+
+          <section class="incident-detail" id="incidentDetail" hidden>
+            <div class="detail-head"><div><span id="detailSeverity" class="severity-badge">—</span><h2 id="detailTitle">Incident</h2><small id="detailId">—</small></div><button class="icon-btn" id="closeDetail" type="button">×</button></div>
+            <div class="snapshot-wrap" id="snapshotWrap" hidden><img id="detailSnapshot" alt="Incident evidence snapshot" /></div>
+            <div class="detail-grid" id="detailGrid"></div>
+            <div class="detail-actions"><button class="primary-btn" id="openIncidentButton" type="button">Open Incident</button><button class="secondary-btn dark" id="openCameraButton" type="button">Open Camera</button></div>
+          </section>
+        </aside>
+      </section>
+
+      <section class="registry-view" id="registryView" hidden>
+        <div class="registry-top"><div><span class="eyebrow">BOP REGISTRY</span><h2>Manage approved BOPs</h2></div><button class="secondary-btn dark" id="backToMapButton" type="button">← Live Map</button></div>
+        <div class="registry-layout">
+          <section class="selection-panel">
+            <div class="panel-head registry-head"><div><span class="eyebrow" id="panelEyebrow">STATE</span><h2 id="panelTitle">Select border state</h2></div><button class="text-btn" id="resetButton" type="button" hidden>Start again</button></div>
+            <div class="choice-grid" id="choiceGrid"></div>
+          </section>
+          <aside class="summary-panel"><div class="path-row"><span>State</span><strong id="selectedState">Not selected</strong></div><div class="path-row"><span>District</span><strong id="selectedDistrict">Not selected</strong></div><div class="mini-stat"><span>Configured BOPs</span><strong id="bopCount">0</strong></div></aside>
+        </div>
+        <section class="bop-manager" id="bopManager" hidden>
+          <div class="manager-head"><div><span class="eyebrow">SELECTED DISTRICT</span><h2 id="bopHeading">Configured BOPs</h2></div><button class="primary-btn" id="addBopButton" type="button">+ Add BOP</button></div>
+          <div class="empty-bops" id="emptyBopState"><strong>No BOP records configured</strong></div>
+          <div class="bop-list" id="bopList"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <dialog class="modal" id="bopDialog"><form method="dialog" class="modal-card" id="bopForm"><div class="modal-head"><div><span class="eyebrow">APPROVED RECORD</span><h2>Register BOP</h2></div><button class="icon-btn" value="cancel" type="submit">×</button></div><label>BOP ID<input id="bopIdInput" placeholder="e.g. BOP-014" required maxlength="32" /></label><label>BOP name<input id="bopNameInput" placeholder="Official BOP name" required maxlength="80" /></label><p class="form-message" id="bopFormMessage"></p><div class="modal-actions"><button class="secondary-btn dark" value="cancel" type="submit">Cancel</button><button class="primary-btn" value="default" type="submit">Save BOP</button></div></form></dialog>
+
+  <script src="js/map.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+STEP 13 — INCIDENT MANAGEMENT
+
+Incidents are now a core operational workflow.
+
+FLOW
+Detection -> Alert -> Incident -> Investigation -> Resolution
+
+AUTOMATIC INCIDENTS
+- Border Crossing Alert automatically creates a critical incident.
+- Restricted Zone Alert automatically creates a critical incident.
+- The browser camera attempts to capture a snapshot at the event time.
+- The incident keeps Camera ID, camera name, State, District, BOP, object type, Track ID, source alert and timestamp.
+
+MANUAL ESCALATION
+- Human and Vehicle alerts remain alerts by default.
+- Open an alert and use Create Incident to escalate it.
+- If an incident already exists, the button changes to Open Incident.
+
+INCIDENT CENTRE
+- Real incident records only; no seeded/demo incidents.
+- Role-scoped visibility.
+- Filters: incident type, BOP, camera, status.
+- Status: Open, Investigating, Resolved.
+- Evidence snapshot when available.
+- Investigation notes with officer and timestamp.
+- Reopen resolved incident.
+
+DASHBOARD
+- Incidents button opens incidents.html.
+- Incidents Today uses actual authorized incident records.

@@ -1,0 +1,23 @@
+STEP 4 — CAMERA SETUP
+
+Added:
+- Real camera registration only
+- Camera ID and camera name
+- Browser / USB webcam source
+- RTSP source
+- IP / MJPEG source
+- State → District → configured BOP assignment for command users
+- Own-BOP-only camera setup for BOP / Field Unit users
+- Local browser camera test
+- Camera registry saved in browser localStorage for prototype use
+- Dashboard Camera Setup badge shows configured cameras visible to the logged-in account
+
+Not added yet:
+- RTSP backend connection
+- Continuous live streaming
+- Person / vehicle AI
+- ANPR
+- Alerts
+- Incidents
+
+No dummy camera or operational data is seeded.

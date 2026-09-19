@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: ibvap-border-surveillance
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: SIH_SESSION_SECRET
+        generateValue: true
+      - key: SIH_HTTPS_ONLY
+        value: "1"
+      - key: SIH_EVALUATION_SEED
+        value: "1"
+      - key: SIH_STORAGE_DIR
+        value: /var/data
+      - key: SIH_DATABASE
+        value: /var/data/sih26187.db
+      - key: SIH_CORS_ORIGINS
+        value: https://your-domain.example
+      - key: SIH_SESSION_SAME_SITE
+        value: "none"
+    disk:
+      name: ibvap-data
+      mountPath: /var/data
+      sizeGB: 1

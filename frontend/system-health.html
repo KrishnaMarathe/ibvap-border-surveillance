@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090909" />
+  <title>SSB System Health</title>
+  <link rel="stylesheet" href="css/system-health.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <main class="health-app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="shield" aria-hidden="true">
+          <svg viewBox="0 0 64 72"><path d="M32 3 56 12v18c0 17-10.5 30.5-24 38C18.5 60.5 8 47 8 30V12L32 3Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 35 28 43 45 25" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><strong>SSB Smart Border</strong><span>System Health</span></div>
+      </div>
+      <div class="top-actions">
+        <div class="scope-chip"><span id="officerText">OFFICER</span><strong id="scopeText">Authorized Area</strong></div>
+        <button id="homeButton" class="dark-button" type="button">← Command Home</button>
+      </div>
+    </header>
+
+    <section class="page">
+      <div class="title-row">
+        <div><span class="eyebrow">SYSTEM HEALTH</span><h1>Camera & AI status</h1></div>
+        <button id="cameraButton" class="primary-button" type="button">Live Cameras</button>
+      </div>
+
+      <section class="summary-grid" aria-label="System health summary">
+        <article><span>CONFIGURED</span><strong id="configuredCount">0</strong></article>
+        <article><span>ONLINE</span><strong id="onlineCount">0</strong></article>
+        <article><span>WARNINGS</span><strong id="warningCount">0</strong></article>
+        <article><span>OFFLINE</span><strong id="offlineCount">0</strong></article>
+        <article><span>AI ACTIVE</span><strong id="aiActiveCount">0</strong></article>
+      </section>
+
+      <section class="filters" aria-label="Health filters">
+        <select id="statusFilter" aria-label="Health status">
+          <option value="all">All cameras</option>
+          <option value="online">Online</option>
+          <option value="warning">Warning</option>
+          <option value="offline">Offline</option>
+          <option value="stopped">Stopped / Not checked</option>
+        </select>
+        <select id="bopFilter" aria-label="BOP"><option value="all">All BOPs</option></select>
+      </section>
+
+      <section id="healthGrid" class="health-grid"></section>
+      <div id="emptyState" class="empty-state" hidden><strong>No cameras</strong><span>No configured camera matches this view.</span></div>
+    </section>
+  </main>
+  <script src="js/system-health.js"></script>
+</body>
+</html>

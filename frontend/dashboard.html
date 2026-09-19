@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090909" />
+  <title>SSB Command Centre</title>
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <main class="command-app">
+    <header class="command-header">
+      <div class="brand-lockup">
+        <div class="brand-shield" aria-hidden="true">
+          <svg viewBox="0 0 64 72">
+            <path d="M32 3 56 12v18c0 17-10.5 30.5-24 38C18.5 60.5 8 47 8 30V12L32 3Z" fill="none" stroke="currentColor" stroke-width="3"/>
+            <path d="M20 35 28 43 45 25" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <strong>SSB Smart Border</strong>
+          <span>Command Centre</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="officer-chip">
+          <div class="officer-avatar" id="avatarInitial">O</div>
+          <div>
+            <strong id="officerName">Officer</strong>
+            <span id="officerRole">Command Access</span>
+          </div>
+        </div>
+        <button class="logout-button" id="logoutButton" type="button" title="Log out">Log out</button>
+      </div>
+    </header>
+
+    <section class="home-view" id="homeView">
+      <section class="welcome-card">
+        <div>
+          <span class="eyebrow">COMMAND ACCESS</span>
+          <h1 id="welcomeTitle">Welcome</h1>
+          <p>Your authorized area is ready for monitoring.</p>
+        </div>
+        <div class="scope-card">
+          <span>YOUR SCOPE</span>
+          <strong id="scopeName">—</strong>
+        </div>
+      </section>
+
+      <section class="status-strip" aria-label="Current operational status">
+        <div class="status-pill"><span class="status-icon camera-dot"></span><div><strong id="activeCameraStatusCount">0</strong><small>Active Cameras</small></div></div>
+        <div class="status-pill"><span class="status-icon alert-dot"></span><div><strong id="openAlertStatusCount">0</strong><small>Open Alerts</small></div></div>
+        <div class="status-pill"><span class="status-icon incident-dot"></span><div><strong id="incidentTodayStatusCount">0</strong><small>Incidents Today</small></div></div>
+        <div class="status-pill"><span class="status-icon offline-dot"></span><div><strong id="offlineCameraStatusCount">0</strong><small>Offline Cameras</small></div></div>
+      </section>
+
+      <section class="action-section">
+        <div class="action-grid" id="actionGrid">
+          <button class="action-card primary-action" data-module="cameras" type="button">
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 10 4-2v8l-4-2z"/></svg>
+            </span>
+            <span class="action-copy"><strong>Live Cameras</strong><small>View authorized camera feeds</small></span>
+            <span class="action-arrow">→</span>
+          </button>
+
+          <button class="action-card" data-module="tracking" type="button">
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="12" r="2"/><path d="M6.7 10.9 10.3 7.1M13.7 7.1l3.6 3.8M7 12h10"/></svg>
+            </span>
+            <span class="action-copy"><strong>Multi-Camera Tracking</strong><small>Follow person and vehicle movement</small></span>
+            <span class="action-arrow">→</span>
+          </button>
+
+          <button class="action-card" data-module="alerts" type="button">
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4M12 16.5v.1"/></svg>
+            </span>
+            <span class="action-copy"><strong>Alerts</strong><small>See threats needing attention</small></span>
+            <span class="action-count" id="alertCardCount">0</span>
+          </button>
+
+          <button class="action-card" data-module="map" data-access="force-hq,frontier-hq,state-command" type="button">
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>
+            </span>
+            <span class="action-copy"><strong>Border Map</strong><small>Open your command area</small></span>
+            <span class="action-arrow">→</span>
+          </button>
+
+          <button class="action-card" data-module="incidents" type="button">
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6M9 7h3"/></svg>
+            </span>
+            <span class="action-copy"><strong>Incidents</strong><small>Security cases and evidence</small></span>
+            <span class="action-arrow">→</span>
+          </button>
+
+          <button class="action-card" data-module="camera-setup" data-access="force-hq,frontier-hq,state-command,bop" type="button">
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg>
+            </span>
+            <span class="action-copy"><strong>Camera Setup</strong><small>Add and manage camera sources</small></span>
+            <span class="action-count" id="configuredCameraBadge">0</span>
+          </button>
+
+          <button class="action-card" data-module="reports" data-access="force-hq,frontier-hq,state-command" type="button">
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+            </span>
+            <span class="action-copy"><strong>Reports</strong><small>Operational reports and analytics</small></span>
+            <span class="action-arrow">→</span>
+          </button>
+
+          <button class="action-card" data-module="system" data-access="force-hq,frontier-hq,state-command" type="button">
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 12h3l2-5 4 10 2-5h5"/><path d="M3 4h18v16H3z"/></svg>
+            </span>
+            <span class="action-copy"><strong>System Health</strong><small>Camera and AI service status</small></span>
+            <span class="action-arrow">→</span>
+          </button>
+
+          <button class="action-card" data-module="users" data-access="force-hq" type="button">
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2.4-6 6-6s6 2 6 6M16 7h5M18.5 4.5v5"/></svg>
+            </span>
+            <span class="action-copy"><strong>User Access</strong><small>Manage authorized accounts</small></span>
+            <span class="action-arrow">→</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="bottom-note">
+        <span class="ready-light"></span>
+        <strong>Command interface ready.</strong>
+        <span>Operational data will appear only after real cameras are connected.</span>
+      </section>
+    </section>
+
+    <section class="module-view" id="moduleView" hidden>
+      <button class="home-button" id="homeButton" type="button">← Command Home</button>
+      <div class="module-card">
+        <span class="module-symbol" id="moduleSymbol">▣</span>
+        <span class="eyebrow" id="moduleEyebrow">MODULE</span>
+        <h1 id="moduleTitle">Live Cameras</h1>
+        <p id="moduleDescription">This module will be connected in the next build step.</p>
+        <div class="module-state" id="moduleState">No real camera source is configured yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

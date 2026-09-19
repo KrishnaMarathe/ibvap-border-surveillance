@@ -1,0 +1,16 @@
+STEP 5 - LIVE CAMERA WINDOW
+
+Added:
+- Live Cameras page linked from Command Home
+- Role-filtered list of configured cameras
+- Real browser/USB webcam live view using getUserMedia
+- Direct IP/MJPEG image-stream viewing
+- Camera name, ID, type, State/District/BOP path
+- ONLINE / OFFLINE / CONNECTING / STOPPED status
+- Open/Stop controls
+- Camera Setup -> Open Live View shortcut
+
+Important:
+- No AI detection is included yet. That comes in the next AI step.
+- RTSP is stored as a real source but cannot be played natively by a normal browser. It requires a server-side relay/OpenCV backend, which will be added with the video-processing/AI backend rather than pretending the browser can render RTSP.
+- No dummy camera, alert, detection, incident or status records are seeded.

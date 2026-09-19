@@ -1,0 +1,5 @@
+STEP 20 — FALSE-ALERT REDUCTION
+
+Added multi-stage alert verification: class-specific confidence thresholds, minimum detection size, 4-hit/time-based track confirmation, smoothed confidence, vehicle-class voting, border hysteresis + stable side confirmation + minimum travel, restricted-zone entry/exit dwell confirmation, and duplicate event suppression.
+
+No dummy detections, alerts, tracks or incidents are inserted.

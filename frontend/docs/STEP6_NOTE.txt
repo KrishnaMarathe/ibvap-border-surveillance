@@ -1,0 +1,15 @@
+STEP 6 — REAL PERSON + VEHICLE AI
+
+This step adds real browser-side object detection for Browser/USB webcam feeds.
+Only PERSON and VEHICLE classes are kept. Other COCO classes are ignored.
+
+Metrics are fed by tracked detections:
+- Persons Now
+- Total Persons (unique tracks)
+- Person Presence Time
+- Vehicles Now
+- Total Vehicles (unique tracks)
+- Vehicle Presence Time
+
+The first AI model load requires internet because TensorFlow.js and COCO-SSD are loaded from a CDN.
+RTSP AI still needs the Python/OpenCV backend and is not faked in this browser step.

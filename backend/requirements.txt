@@ -1,0 +1,11 @@
+-r requirements-base.txt
+# Full person + vehicle detection/classification. The model file is downloaded by Ultralytics
+# on first use unless SIH_YOLO_MODEL points to a local .pt file.
+ultralytics>=8.3
+# Optional ANPR OCR Python wrapper. Install the Tesseract desktop executable separately.
+pytesseract>=0.3.13
+# Preferred number-plate OCR; Tesseract remains the automatic fallback.
+paddleocr>=3.0
+paddlepaddle>=3.0
+# Official ByteTrack implementation used by the production tracker wrapper.
+supervision>=0.28,<0.30

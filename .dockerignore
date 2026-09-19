@@ -1,0 +1,15 @@
+.venv
+frontend-react/node_modules
+frontend-react/dist
+__pycache__
+**/__pycache__
+*.pyc
+database/*.db
+database/*.db-wal
+database/*.db-shm
+backend/storage/evidence/*
+backend/storage/clips/*
+.git
+.env
+backend/.env
+frontend-react/.env

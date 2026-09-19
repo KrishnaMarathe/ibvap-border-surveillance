@@ -1,0 +1,7 @@
+STEP 15 - AUTOMATIC ALERT SNAPSHOTS
+
+Every real AI alert now attempts to capture the live camera frame automatically.
+Snapshots are visible in the Live Cameras alert expansion and the Alert Centre detail panel.
+Human and Vehicle detection alerts now receive snapshots too, not only suspicious incidents.
+Suspicious incident records reuse the captured event image as evidence.
+No dummy/fabricated snapshot is created if camera-frame capture is unavailable.

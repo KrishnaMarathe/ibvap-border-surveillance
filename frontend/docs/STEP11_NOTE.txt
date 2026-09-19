@@ -1,0 +1,9 @@
+STEP 11 — CLEAN DASHBOARD HEADER
+
+Removed the unnecessary dashboard prompt area above the module cards:
+- "What do you want to open?"
+- "Select one button"
+- "QUICK COMMAND"
+
+The dashboard now goes directly to the module cards with no empty heading gap.
+All Step 10 hierarchy, camera detection, suspicious activity, counters and alert behavior remain unchanged.

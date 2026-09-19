@@ -1,0 +1,13 @@
+STEP 26 — BUILT-IN BORDER MAP + LIVE PINS
+
+- Removed external Google/Leaflet/OpenStreetMap dependency from Border Map.
+- Added a self-contained offline operational coordinate map.
+- Camera pins use configured latitude/longitude from Camera Setup.
+- Incident pins use incident coordinates or the linked camera coordinates.
+- Severity colors: Critical / High / Medium / Low.
+- Multiple incidents at the same camera are grouped into one numbered pin.
+- Clicking an incident pin opens the existing incident detail panel and evidence snapshot.
+- Filters and live refresh remain active.
+- Center Pins fits the built-in map around the currently mapped cameras/incidents.
+- The base map is explicitly labeled schematic/not-to-scale; GPS pin coordinates are not invented.
+- No dummy cameras, coordinates, alerts, incidents, or pins are added.

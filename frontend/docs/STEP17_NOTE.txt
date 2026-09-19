@@ -1,0 +1,11 @@
+STEP 17 - DIRECTION-AWARE BORDER CROSSING + ALERT SEVERITY
+
+- Virtual border now labels Side A and Side B.
+- Configure intrusion direction: A -> B, B -> A, or both.
+- Configure border intrusion severity: Critical, High, or Medium.
+- Reverse-direction crossings remain logged at Medium severity by default.
+- Border alerts store and display direction, classification, severity, camera/BOP, track ID, timestamp and automatic snapshot.
+- Alert Centre includes severity badges and severity filtering.
+- Incidents inherit alert severity and preserve border-crossing direction.
+- Existing tracking, deadband and cooldown logic remains in place to reduce duplicate line-crossing alerts.
+- No dummy operational data is added.

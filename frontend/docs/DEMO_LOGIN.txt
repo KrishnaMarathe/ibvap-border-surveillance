@@ -1,0 +1,31 @@
+SIH 26187 - Step 2 Demo Login Accounts
+=======================================
+
+FORCE HEADQUARTERS
+Role: Force Headquarters
+Officer ID: FHQ001
+Password: FHQ@123
+Scope after login: All 7 Border States
+
+FRONTIER HEADQUARTERS
+Role: Frontier Headquarters
+Officer ID: FRONTIER001
+Password: FTR@123
+Scope after login: Ranikhet Frontier
+
+STATE COMMAND CENTRE
+Role: State Command Centre
+Officer ID: STATE001
+Password: STATE@123
+Scope after login: Uttarakhand
+
+BOP / FIELD UNIT
+Role: BOP / Field Unit
+Officer ID: BOP001
+Password: BOP@123
+Scope after login: Uttarakhand > Pithoragarh > BOP-001
+
+IMPORTANT
+---------
+These credentials exist only for the static hackathon prototype.
+In the production build, user accounts and area assignments should come from the backend database and passwords must be stored as secure password hashes.
