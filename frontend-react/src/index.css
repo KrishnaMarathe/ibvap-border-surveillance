@@ -140,3 +140,53 @@ button[aria-pressed="true"], button[aria-selected="true"], .landing-role-selecte
 :not(.light-theme) .command-theme-choice { color: #bad0e2 !important; }
 :not(.light-theme) .command-theme-choice[aria-pressed="true"] { background: linear-gradient(135deg, rgba(103, 188, 232, .28), rgba(80, 189, 155, .24)) !important; color: #f5fcff !important; }
 @media (max-width: 520px) { .command-topbar-inner { gap: .7rem; padding-top: .72rem; padding-bottom: .72rem; } .command-brand b { font-size: 1rem; } .command-brand small { max-width: 11.5rem; font-size: .5rem; letter-spacing: .08em; } .command-theme-choice { padding: .36rem .4rem !important; font-size: .56rem !important; } }
+/* Landing header refinement: the public hero begins directly beneath ABHEDYA. */
+.command-topbar {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(110deg, #EAF8FF 0%, #DDF3F4 45%, #EEEAFE 100%) !important;
+  border-bottom: 1px solid rgba(34, 81, 124, .16) !important;
+  box-shadow: 0 5px 18px rgba(38, 84, 126, .10) !important;
+}
+.command-topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .54), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.command-topbar-inner { position: relative; z-index: 1; }
+.command-brand { color: #102f4b !important; }
+.command-brand b { font-size: 1.16rem; font-weight: 850; letter-spacing: .035em; }
+.command-brand small { color: #16867d !important; font-size: .6rem; font-weight: 720; }
+.command-online { color: #173d60 !important; letter-spacing: .095em; }
+.command-online i { background: #32b89d !important; box-shadow: 0 0 0 3px rgba(50, 184, 157, .12), 0 0 8px rgba(50, 184, 157, .18); }
+.command-theme-switch {
+  gap: .08rem;
+  border-color: rgba(48, 104, 148, .20) !important;
+  border-radius: .82rem !important;
+  background: rgba(255, 255, 255, .56) !important;
+  box-shadow: 0 3px 10px rgba(44, 88, 129, .08) !important;
+  padding: .2rem !important;
+  transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
+}
+.command-theme-choice {
+  min-height: 1.9rem;
+  border-radius: .6rem !important;
+  color: #284c6e !important;
+  padding: .36rem .58rem !important;
+  transition: background 220ms ease, box-shadow 220ms ease, color 220ms ease, transform 220ms ease !important;
+}
+.command-theme-choice[aria-pressed="true"] {
+  background: linear-gradient(135deg, #dff4ff, #def8ee) !important;
+  box-shadow: inset 0 0 0 1px rgba(44, 151, 137, .28), 0 2px 6px rgba(38, 98, 132, .10) !important;
+  color: #102f4b !important;
+}
+.command-theme-choice:hover { background: rgba(255, 255, 255, .70) !important; }
+.command-theme-choice[aria-pressed="true"]:hover { background: linear-gradient(135deg, #dff4ff, #def8ee) !important; }
+@media (max-width: 520px) {
+  .command-online { display: none !important; }
+  .command-topbar-inner { min-height: 4.25rem; }
+  .command-theme-switch { padding: .16rem !important; }
+}
