@@ -238,7 +238,17 @@ def browser_frame(camera_id:str,payload:BrowserFrameIn,user:dict=Depends(current
     confirmed=[track for track in visible if track.confirmed]
     height,width=frame.shape[:2]; rules=camera.get("rules") or {}
     events=session["rules"].events(confirmed,rules,frame.shape,float(np.mean(cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY))))
-    return {"tracks":[{"id":f"T-{track.id}","label":track.vehicle_class or track.label,"confidence":round(track.confidence,2),"x":round(track.bbox[0]/width,4),"y":round(track.bbox[1]/height,4),"w":round((track.bbox[2]-track.bbox[0])/width,4),"h":round((track.bbox[3]-track.bbox[1])/height,4)} for track in visible],"events":[event[0] for event in events]}
+    plates={}
+    for track in visible:
+        if track.label != "vehicle": continue
+        x1,y1,x2,y2=[max(0,int(value)) for value in track.bbox]
+        crop=frame[y1:min(height,y2),x1:min(width,x2)]
+        for candidate in manager.detector.plate_candidates(crop):
+            plate=manager.detector.read_plate(candidate)
+            if plate:
+                plates[track.id]=plate; break
+    faces=manager.detector.faces(frame)
+    return {"tracks":[{"id":f"T-{track.id}","label":track.vehicle_class or track.label,"confidence":round(track.confidence,2),"number_plate":plates.get(track.id),"x":round(track.bbox[0]/width,4),"y":round(track.bbox[1]/height,4),"w":round((track.bbox[2]-track.bbox[0])/width,4),"h":round((track.bbox[3]-track.bbox[1])/height,4)} for track in visible],"faces":[{"x":round(x/width,4),"y":round(y/height,4),"w":round((x2-x)/width,4),"h":round((y2-y)/height,4)} for x,y,x2,y2 in faces],"events":[event[0] for event in events],"detector":manager.detector.mode}
 
 @app.get("/api/cameras/{camera_id}/rules")
 def get_rules(camera_id:str,user:dict=Depends(current_user)):
