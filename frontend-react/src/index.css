@@ -108,11 +108,11 @@ a.rounded-xl[class*="px-"]:not(.nav-idle):not(.nav-active):hover {
   transform: translateY(-2px);
   box-shadow: 0 0 0 2px rgba(84, 186, 164, .14), 0 11px 24px rgba(95, 76, 165, .17) !important;
 }
-button:active:not(:disabled) { background: var(--ibvap-blue-mint) padding-box, var(--ibvap-button-border) border-box !important; transform: translateY(0); }
+button:active:not(:disabled) { transform: translateY(0) scale(.99); }
 button:disabled { cursor: not-allowed; box-shadow: none !important; opacity: .52; }
 button:focus-visible,
 a.rounded-xl[class*="px-"]:not(.nav-idle):not(.nav-active):focus-visible { outline: 3px solid rgba(74, 184, 255, .48); outline-offset: 3px; }
-button[aria-pressed="true"], .landing-role-selected, .nav-active {
+button[aria-pressed="true"], button[aria-selected="true"], .landing-role-selected {
   background: var(--ibvap-blue-mint) padding-box, var(--ibvap-button-border) border-box !important;
   color: var(--ibvap-navy) !important;
   box-shadow: 0 0 0 2px rgba(74, 184, 255, .16), 0 10px 23px rgba(69, 122, 157, .14) !important;
