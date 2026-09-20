@@ -3,7 +3,7 @@ import os, re, shutil, threading
 from dataclasses import dataclass
 from typing import List, Tuple
 import cv2, numpy as np
-from ..config import CONFIDENCE, PERSON_CONFIDENCE, VEHICLE_CONFIDENCE, ANIMAL_CONFIDENCE, GUN_CONFIDENCE, DRONE_CONFIDENCE, YOLO_MODEL, PLATE_MODEL, PLATE_CONFIDENCE, YOLO_IMAGE_SIZE, ENABLE_ANPR, ENABLE_PADDLE_OCR, TESSERACT_PATH, UCSD_ANOMALY_MODEL, ENABLE_UCSD_ANOMALY_SCORING
+from ..config import CONFIDENCE, PERSON_CONFIDENCE, VEHICLE_CONFIDENCE, ANIMAL_CONFIDENCE, GUN_CONFIDENCE, DRONE_CONFIDENCE, YOLO_MODEL, PLATE_MODEL, PLATE_CONFIDENCE, YOLO_IMAGE_SIZE, ENABLE_ANPR, ENABLE_PADDLE_OCR, TESSERACT_PATH, UCSD_ANOMALY_MODEL, ENABLE_UCSD_ANOMALY_SCORING, WEAPON_MODEL, DRONE_MODEL, ENABLE_WEAPON_DETECTION, ENABLE_DRONE_DETECTION
 from .anomaly import UCSDAnomalyScorer
 
 VEHICLE_NAMES={"car","truck","bus","motorcycle","bicycle"}
@@ -24,6 +24,8 @@ class Detector:
         self.mode="opencv-hog"
         self.model=None
         self.plate_model=None
+        self.weapon_model=None
+        self.drone_model=None
         self.inference_lock=threading.Lock()
         try:
             from ultralytics import YOLO
@@ -32,6 +34,12 @@ class Detector:
             if PLATE_MODEL.is_file():
                 try: self.plate_model=YOLO(str(PLATE_MODEL))
                 except Exception: self.plate_model=None
+            if ENABLE_WEAPON_DETECTION and WEAPON_MODEL.is_file():
+                try: self.weapon_model=YOLO(str(WEAPON_MODEL))
+                except Exception: self.weapon_model=None
+            if ENABLE_DRONE_DETECTION and DRONE_MODEL.is_file():
+                try: self.drone_model=YOLO(str(DRONE_MODEL))
+                except Exception: self.drone_model=None
         except Exception:
             self.hog=cv2.HOGDescriptor(); self.hog.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
         cascade=cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
@@ -101,6 +109,24 @@ class Detector:
                     # distant border activity visible to the operator.
                     if x2 <= x1 or y2 <= y1 or (x2-x1)*(y2-y1) < 160: continue
                     out.append(Detection(label,conf,(x1,y1,x2,y2),None if label=="person" else name))
+            # Specialist models are run alongside the general detector.  They
+            # are intentionally optional because their weight files are not
+            # part of COCO and a missing model must never create fake alerts.
+            for specialist, label, threshold in ((self.weapon_model, "gun", GUN_CONFIDENCE), (self.drone_model, "drone", DRONE_CONFIDENCE)):
+                if specialist is None:
+                    continue
+                try:
+                    with self.inference_lock: specialised = specialist.predict(frame, conf=threshold, imgsz=YOLO_IMAGE_SIZE, verbose=False)
+                    for result in specialised:
+                        if result.boxes is None:
+                            continue
+                        for box in result.boxes:
+                            confidence=float(box.conf[0])
+                            x1,y1,x2,y2=[int(v) for v in box.xyxy[0].tolist()]
+                            if confidence >= threshold and x2>x1 and y2>y1 and (x2-x1)*(y2-y1)>=80:
+                                out.append(Detection(label, confidence, (x1,y1,x2,y2), label))
+                except Exception:
+                    continue
             return out
         # Fallback: real person detection only; vehicle detection needs a YOLO model.
         h,w=frame.shape[:2]; scale=min(1.0,720/max(w,1)); small=cv2.resize(frame,None,fx=scale,fy=scale) if scale<1 else frame

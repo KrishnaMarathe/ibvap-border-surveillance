@@ -42,6 +42,13 @@ YOLO_IMAGE_SIZE = max(320, int(os.getenv("SIH_YOLO_IMAGE_SIZE", "640")))
 ENABLE_FACE_DETECTION = os.getenv("SIH_ENABLE_FACE_DETECTION", "0") == "1"
 STREAM_JPEG_QUALITY = min(95,max(55,int(os.getenv("SIH_STREAM_JPEG_QUALITY", "74"))))
 YOLO_MODEL = os.getenv("SIH_YOLO_MODEL", "yolov8n.pt")
+# Specialist models are optional.  The general COCO YOLO model cannot detect
+# weapons or drones, so those classes are only emitted when their dedicated
+# trained weights are present and enabled.
+WEAPON_MODEL = Path(os.getenv("SIH_WEAPON_MODEL", str(ROOT / "models" / "weapon_detector.pt")))
+DRONE_MODEL = Path(os.getenv("SIH_DRONE_MODEL", str(ROOT / "models" / "drone_detector.pt")))
+ENABLE_WEAPON_DETECTION = os.getenv("SIH_ENABLE_WEAPON_DETECTION", "1") == "1"
+ENABLE_DRONE_DETECTION = os.getenv("SIH_ENABLE_DRONE_DETECTION", "1") == "1"
 PLATE_MODEL = Path(os.getenv("SIH_PLATE_MODEL", str(ROOT / "models" / "license_plate_detector.pt")))
 UCSD_ANOMALY_MODEL = Path(os.getenv("SIH_UCSD_ANOMALY_MODEL", str(ROOT / "models" / "ucsd_anomaly_baseline.npz")))
 ENABLE_UCSD_ANOMALY_SCORING = os.getenv("SIH_ENABLE_UCSD_ANOMALY_SCORING", "0") == "1"

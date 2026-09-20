@@ -1,0 +1,83 @@
+"""Shared frame analytics used by browser/USB cameras before edge deployment.
+
+IP and RTSP cameras already run through ``CameraWorker``.  This processor uses
+the same Detector, ByteTrack implementation and RuleEngine for frames received
+from a browser camera, so alert rules behave consistently for every source.
+"""
+from __future__ import annotations
+
+import time
+from collections import Counter
+
+import cv2
+import numpy as np
+
+from .ai.detector import Detector
+from .ai.rules import RuleEngine
+from .ai.tracker import ProductionByteTrack
+
+
+class BrowserAnalyticsPipeline:
+    def __init__(self, detector: Detector):
+        self.detector = detector
+        self.tracker = ProductionByteTrack()
+        self.rules = RuleEngine()
+        self.frame_no = 0
+
+    @staticmethod
+    def _enhance_low_light(frame: np.ndarray) -> np.ndarray:
+        if float(np.mean(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))) >= 95:
+            return frame
+        lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB)
+        light, a, b = cv2.split(lab)
+        light = cv2.createCLAHE(clipLimit=2.8, tileGridSize=(8, 8)).apply(light)
+        return cv2.convertScaleAbs(cv2.cvtColor(cv2.merge((light, a, b)), cv2.COLOR_LAB2BGR), alpha=1.16, beta=9)
+
+    def analyse(self, frame: np.ndarray, rules: dict | None = None) -> dict:
+        frame = self._enhance_low_light(frame)
+        self.frame_no += 1
+        rules = rules or {}
+        brightness = float(np.mean(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)))
+        tracks = self.tracker.update(self.detector.detect(frame))
+        confirmed = [track for track in tracks if track.confirmed and track.misses <= 2]
+
+        # ANPR is deliberately conservative.  A plate is returned only after
+        # two matching OCR observations for the same tracked vehicle.
+        if self.frame_no % 4 == 0:
+            for track in confirmed:
+                if track.label != "vehicle":
+                    continue
+                x1, y1, x2, y2 = map(int, track.bbox)
+                height, width = frame.shape[:2]
+                crop = frame[max(0, y1):min(height, y2), max(0, x1):min(width, x2)]
+                for plate_crop in self.detector.plate_candidates(crop):
+                    plate = self.detector.read_plate(plate_crop)
+                    if plate:
+                        track.state.setdefault("plate_votes", Counter())[plate] += 1
+                votes = track.state.get("plate_votes", Counter())
+                if votes:
+                    plate, count = votes.most_common(1)[0]
+                    if count >= 2:
+                        track.number_plate = plate
+
+        events = self.rules.events(confirmed, rules, frame.shape, brightness)
+        height, width = frame.shape[:2]
+        items = []
+        for track in confirmed:
+            x1, y1, x2, y2 = track.bbox
+            items.append({
+                "label": track.vehicle_class or track.label,
+                "confidence": round(float(track.confidence), 2),
+                "track_id": f"T-{track.id}",
+                "number_plate": track.number_plate,
+                "x": round(max(0, x1) / width, 4), "y": round(max(0, y1) / height, 4),
+                "w": round(max(0, x2 - x1) / width, 4), "h": round(max(0, y2 - y1) / height, 4),
+            })
+        faces = self.detector.faces(frame)
+        return {
+            "detections": items,
+            "faces": [{"x": round(x / width, 4), "y": round(y / height, 4), "w": round((x2-x) / width, 4), "h": round((y2-y) / height, 4)} for x, y, x2, y2 in faces],
+            "events": [{"event_type": kind, "severity": severity, "track_id": f"T-{track.id}", "meta": meta} for kind, severity, track, meta in events],
+            "brightness": round(brightness, 1),
+            "updated_at": time.time(),
+        }

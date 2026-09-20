@@ -13,6 +13,7 @@ from .config import FRONTEND,EVIDENCE_DIR,CLIPS_DIR,HOST,PORT,SESSION_SECRET,SES
 from . import database as db
 from .auth import OPERATIONAL_ROLES, PREVIEW_PROFILES, can_access, can_supervise_activity, current_user, require_access, require_force_hq, require_any_role
 from .camera_manager import CameraManager
+from .browser_pipeline import BrowserAnalyticsPipeline
 import cv2, numpy as np
 from .maintenance import cleanup_operational_history
 from .preview_feed import jpeg as preview_jpeg
@@ -20,7 +21,7 @@ from .preview_feed import jpeg as preview_jpeg
 app=FastAPI(title="SIH26187 Smart Border Surveillance",version="28.0",description="Python FastAPI/OpenCV backend for AI border surveillance")
 @app.middleware("http")
 async def preview_write_lock(request: Request, call_next):
-    if request.session.get("preview_role") and request.method not in {"GET","HEAD","OPTIONS"} and not request.url.path.startswith("/api/preview/") and request.url.path != "/api/auth/logout":
+    if request.session.get("preview_role") and request.method not in {"GET","HEAD","OPTIONS"} and not request.url.path.startswith("/api/preview/") and request.url.path not in {"/api/auth/logout", "/api/browser-analysis"}:
         return JSONResponse({"detail":"Evaluation preview is read-only."},status_code=403)
     return await call_next(request)
 allowed_origins=[origin.strip() for origin in os.getenv("SIH_CORS_ORIGINS","http://localhost:5173").split(",") if origin.strip()]
@@ -57,7 +58,9 @@ class RegisterIn(BaseModel):
     frontier:str|None=None; state:str|None=None; district:str|None=None; bop_id:str|None=None
 class AlertReviewIn(BaseModel): reason:str=Field(min_length=3,max_length=1000)
 class CameraProbeIn(BaseModel): type:str="browser"; source:str="0"
-class BrowserFrameIn(BaseModel): image:str=Field(min_length=100)
+class BrowserFrameIn(BaseModel):
+    image:str=Field(min_length=100)
+    camera_id:str|None=Field(default=None,max_length=64)
 class UserPatch(BaseModel):
     display_name:str|None=Field(default=None,min_length=2,max_length=120)
     role:str|None=Field(default=None,pattern="^(force-hq|frontier-hq|state-command|bop)$")
@@ -136,17 +139,21 @@ def emergency_operational_view(officer_id:str,reason:NoteIn,user:dict=Depends(cu
     if not target or target.get("role") not in {"frontier-hq","state-command"}: raise HTTPException(404,"Frontier HQ or State Command account not found")
     db.add_audit(user["officer_id"],"emergency_operational_view","user",officer_id,{"reason":reason.note,"scope":{"frontier":target.get("frontier"),"state":target.get("state")}})
     return {"officer_id":target["officer_id"],"display_name":target["display_name"],"role":target["role"],"frontier":target.get("frontier"),"state":target.get("state"),"notice":"Audited read-only operational view authorised for this session."}
+browser_pipelines: dict[str, BrowserAnalyticsPipeline] = {}
+
 @app.post("/api/browser-analysis")
-def browser_analysis(payload:BrowserFrameIn):
+def browser_analysis(payload:BrowserFrameIn, user:dict=Depends(current_user)):
     try:
         raw=payload.image.split(",",1)[-1]; frame=cv2.imdecode(np.frombuffer(base64.b64decode(raw),np.uint8),cv2.IMREAD_COLOR)
         if frame is None: raise ValueError()
     except Exception: raise HTTPException(400,"Invalid webcam frame")
-    gray=cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY)
-    if float(np.mean(gray))<95:
-        lab=cv2.cvtColor(frame,cv2.COLOR_BGR2LAB); l,a,b=cv2.split(lab); l=cv2.createCLAHE(clipLimit=2.8,tileGridSize=(8,8)).apply(l); frame=cv2.convertScaleAbs(cv2.cvtColor(cv2.merge((l,a,b)),cv2.COLOR_LAB2BGR),alpha=1.16,beta=9)
-    h,w=frame.shape[:2]; detections=manager.detector.detect(frame); faces=manager.detector.faces(frame)
-    return {"detections":[{"label":d.vehicle_class or d.label,"confidence":round(d.confidence,2),"x":round(d.bbox[0]/w,4),"y":round(d.bbox[1]/h,4),"w":round((d.bbox[2]-d.bbox[0])/w,4),"h":round((d.bbox[3]-d.bbox[1])/h,4)} for d in detections],"faces":[{"x":round(x/w,4),"y":round(y/h,4),"w":round((x2-x)/w,4),"h":round((y2-y)/h,4)} for x,y,x2,y2 in faces]}
+    camera = db.get_camera(payload.camera_id) if payload.camera_id else None
+    if camera:
+        require_access(user,camera)
+    # The pipe is session-scoped so two officers cannot merge their tracks.
+    key=f"{user['officer_id']}:{payload.camera_id or 'browser'}"
+    pipeline=browser_pipelines.setdefault(key,BrowserAnalyticsPipeline(manager.detector))
+    return pipeline.analyse(frame, (camera or {}).get("rules") or {})
 
 @app.get("/api/cameras")
 def cameras(user:dict=Depends(current_user)): return [c for c in db.list_cameras() if can_access(user,c)]
