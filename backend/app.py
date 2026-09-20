@@ -17,6 +17,7 @@ from .browser_pipeline import BrowserAnalyticsPipeline
 import cv2, numpy as np
 from .maintenance import cleanup_operational_history
 from .preview_feed import jpeg as preview_jpeg
+from .supabase_storage import mirror
 
 app=FastAPI(title="SIH26187 Smart Border Surveillance",version="28.0",description="Python FastAPI/OpenCV backend for AI border surveillance")
 @app.middleware("http")
@@ -153,7 +154,19 @@ def browser_analysis(payload:BrowserFrameIn, user:dict=Depends(current_user)):
     # The pipe is session-scoped so two officers cannot merge their tracks.
     key=f"{user['officer_id']}:{payload.camera_id or 'browser'}"
     pipeline=browser_pipelines.setdefault(key,BrowserAnalyticsPipeline(manager.detector))
-    return pipeline.analyse(frame, (camera or {}).get("rules") or {})
+    result = pipeline.analyse(frame, (camera or {}).get("rules") or {})
+    # Preview sessions remain visual/read-only. Operational sessions write only
+    # high-risk rule events, never every person or vehicle box.
+    if camera and not user.get("preview"):
+        for event in result["events"]:
+            stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+            evidence_path = EVIDENCE_DIR / f"{camera['id']}_{event['event_type']}_{stamp}.jpg"
+            cv2.imwrite(str(evidence_path), frame, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+            mirror(evidence_path, "evidence")
+            alert = db.create_alert(camera["id"], event["event_type"], event["severity"], track_id=event["track_id"], snapshot_ref=f"/evidence/{evidence_path.name}", metadata={**event.get("meta", {}), "source": "browser-camera"})
+            if event["severity"] in {"CRITICAL", "HIGH"}:
+                db.create_incident_from_alert(alert)
+    return result
 
 @app.get("/api/cameras")
 def cameras(user:dict=Depends(current_user)): return [c for c in db.list_cameras() if can_access(user,c)]

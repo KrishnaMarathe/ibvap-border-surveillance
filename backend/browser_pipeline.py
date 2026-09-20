@@ -61,14 +61,26 @@ class BrowserAnalyticsPipeline:
                         track.number_plate = plate
 
         events = self.rules.events(confirmed, rules, frame.shape, brightness)
+        # Weapon/drone events are raised once per stable track.  Routine human
+        # and vehicle detections remain visual telemetry, preventing alert spam.
+        for track in confirmed:
+            if track.label == "gun" and not track.state.get("weapon_alerted"):
+                track.state["weapon_alerted"] = True
+                events.append(("gun-detected", "CRITICAL", track, {"activity": "WEAPON DETECTED"}))
+            if track.label == "drone" and not track.state.get("drone_alerted"):
+                track.state["drone_alerted"] = True
+                events.append(("drone-detected", "HIGH", track, {"activity": "DRONE DETECTED"}))
         height, width = frame.shape[:2]
         items = []
-        for track in confirmed:
+        # Boxes are drawn immediately for a valid track.  Rules and alerts use
+        # only confirmed tracks, which keeps false alerts under control.
+        for track in [track for track in tracks if track.misses <= 1]:
             x1, y1, x2, y2 = track.bbox
             items.append({
                 "label": track.vehicle_class or track.label,
                 "confidence": round(float(track.confidence), 2),
                 "track_id": f"T-{track.id}",
+                "confirmed": track.confirmed,
                 "number_plate": track.number_plate,
                 "x": round(max(0, x1) / width, 4), "y": round(max(0, y1) / height, 4),
                 "w": round(max(0, x2 - x1) / width, 4), "h": round(max(0, y2 - y1) / height, 4),
