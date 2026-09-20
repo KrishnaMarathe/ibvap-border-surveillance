@@ -178,7 +178,6 @@ def create_camera(payload:CameraIn,user:dict=Depends(current_user)):
     require_access(user,payload.model_dump())
     if db.get_camera(payload.id.upper()): raise HTTPException(409,"Camera ID already exists")
     data=payload.model_dump(); data["id"]=data["id"].upper();
-    if data["type"]=="browser" and str(data["source"]).startswith("browser://"):data["source"]="0"
     camera=db.create_camera(data); db.add_audit(user["officer_id"],"camera_created","camera",camera["id"]); return camera
 
 @app.post("/api/cameras/browser-session")
@@ -222,6 +221,8 @@ def start_camera(camera_id:str,user:dict=Depends(current_user)):
     camera=db.get_camera(camera_id)
     if not camera: raise HTTPException(404,"Camera not found")
     require_access(user,camera)
+    if camera.get("type") == "browser":
+        return {"ok":True,"camera_id":camera_id,"capture":"browser"}
     if not manager.start(camera_id):raise HTTPException(404,"Camera not found")
     return {"ok":True,"camera_id":camera_id}
 @app.post("/api/cameras/{camera_id}/stop")
@@ -232,7 +233,7 @@ def stop_camera(camera_id:str,user:dict=Depends(current_user)):
 @app.post("/api/cameras/start-all")
 def start_all_cameras(user:dict=Depends(current_user)):
     """Start every camera inside the signed-in officer's authorised area."""
-    available=[camera for camera in db.list_cameras() if can_access(user,camera)]
+    available=[camera for camera in db.list_cameras() if can_access(user,camera) and camera.get("type") != "browser"]
     started=[]
     for camera in available:
         if manager.start(camera["id"]): started.append(camera["id"])
