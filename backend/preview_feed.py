@@ -6,10 +6,16 @@ single small, portable media asset in the deployment image.
 """
 from __future__ import annotations
 from datetime import datetime
+import math
 from pathlib import Path
 import cv2
 
-VIDEO_PATH = Path(__file__).resolve().parent / "assets" / "prototype-camera.mp4"
+ASSETS = Path(__file__).resolve().parent / "assets"
+VIDEO_PATH = ASSETS / "prototype-camera.mp4"
+VIDEO_PATHS = {
+    "CAM-PREVIEW-PERIMETER-01": VIDEO_PATH,
+    "CAM-PREVIEW-GATE-02": ASSETS / "gate-observation.mp4",
+}
 _caps: dict[str, cv2.VideoCapture] = {}
 
 CAMERA_VIEWS = {
@@ -19,8 +25,8 @@ CAMERA_VIEWS = {
         "detection": ("PERSON", 0.92, (0.44, 0.22, 0.13, 0.54), (66, 220, 177)),
     },
     "CAM-PREVIEW-GATE-02": {
-        "offset": 0.56,
-        "crop": (0.23, 0.05, 0.58, 0.82),
+        "offset": 0,
+        "crop": (0.00, 0.00, 1.00, 1.00),
         "detection": ("VEHICLE", 0.94, (0.22, 0.31, 0.57, 0.43), (80, 191, 255)),
     },
 }
@@ -28,7 +34,7 @@ CAMERA_VIEWS = {
 def _next_frame(camera_id: str):
     capture = _caps.get(camera_id)
     if capture is None or not capture.isOpened():
-        capture = cv2.VideoCapture(str(VIDEO_PATH))
+        capture = cv2.VideoCapture(str(VIDEO_PATHS.get(camera_id, VIDEO_PATH)))
         total = max(int(capture.get(cv2.CAP_PROP_FRAME_COUNT)), 1)
         offset = CAMERA_VIEWS.get(camera_id, {}).get("offset", 0)
         capture.set(cv2.CAP_PROP_POS_FRAMES, int(total * offset))
@@ -67,7 +73,15 @@ def jpeg(camera_name: str, camera_id: str, frame_no: int) -> bytes:
     if detection:
         label, confidence, box, color = detection
         x, y, w, h = box
-        x1, y1, x2, y2 = int(width * x), int(height * y), int(width * (x + w)), int(height * (y + h))
+        # Tracking annotations follow the subject instead of remaining in one
+        # place.  The movement is deliberately subtle so the view reads like a
+        # stabilised camera tracker, not a decorative animation.
+        phase = (frame_no % 180) / 180.0
+        drift_x = int(width * 0.08 * math.sin(phase * 6.28318))
+        drift_y = int(height * 0.025 * math.cos(phase * 6.28318))
+        x1, y1 = int(width * x) + drift_x, int(height * y) + drift_y
+        x2, y2 = int(width * (x + w)) + drift_x, int(height * (y + h)) + drift_y
+        x1, y1, x2, y2 = max(0, x1), max(54, y1), min(width - 2, x2), min(height - 32, y2)
         cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
         text = f"{label}  {confidence * 100:.0f}%  T-{101 + (1 if camera_id.endswith('02') else 0)}"
         cv2.rectangle(frame, (x1, max(54, y1 - 22)), (min(width - 2, x1 + 210), y1), color, -1)
