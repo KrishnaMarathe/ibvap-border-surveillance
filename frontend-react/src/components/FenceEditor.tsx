@@ -7,7 +7,7 @@ type Mode = "border" | "zone";
 type Rules = { border?: Record<string, number>; zone?: Record<string, number>; [key: string]: unknown };
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
-export function FenceEditor({ cameraId, src, onClose }: { cameraId: string; src: string; onClose: () => void }) {
+export function FenceEditor({ cameraId, src, onClose, onSaved }: { cameraId: string; src: string; onClose: () => void; onSaved?: (rules: Rules) => void }) {
   const [rules, setRules] = useState<Rules>({});
   const [mode, setMode] = useState<Mode | null>(null);
   const [start, setStart] = useState<Point | null>(null);
@@ -40,6 +40,7 @@ export function FenceEditor({ cameraId, src, onClose }: { cameraId: string; src:
     try {
       await api(`/api/cameras/${encodeURIComponent(cameraId)}/rules`, { method: "PUT", body: JSON.stringify(next) });
       setRules(next);
+      onSaved?.(next);
       setMessage(next[mode] ? "Fence saved. Intrusion monitoring is active." : `${mode === "zone" ? "Restricted area" : "Border"} removed from the camera.`);
     } catch { setMessage("Could not save the fence. Please try again."); }
     finally { setSaving(false); }
