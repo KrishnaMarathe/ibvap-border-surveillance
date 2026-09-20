@@ -90,11 +90,11 @@ class Detector:
                 self.paddle_ocr = None
                 return None
 
-    def detect(self, frame)->List[Detection]:
+    def detect(self, frame, image_size: int | None = None, include_specialists: bool = True)->List[Detection]:
         if self.model is not None:
             out=[]
             # One shared model serves all camera workers. Locking inference avoids competing GPU/CPU calls.
-            with self.inference_lock: results=self.model.predict(frame,conf=CONFIDENCE,imgsz=YOLO_IMAGE_SIZE,verbose=False)
+            with self.inference_lock: results=self.model.predict(frame,conf=CONFIDENCE,imgsz=image_size or YOLO_IMAGE_SIZE,verbose=False)
             for r in results:
                 names=r.names
                 if r.boxes is None: continue
@@ -112,11 +112,11 @@ class Detector:
             # Specialist models are run alongside the general detector.  They
             # are intentionally optional because their weight files are not
             # part of COCO and a missing model must never create fake alerts.
-            for specialist, label, threshold in ((self.weapon_model, "gun", GUN_CONFIDENCE), (self.drone_model, "drone", DRONE_CONFIDENCE)):
+            for specialist, label, threshold in ((self.weapon_model, "gun", GUN_CONFIDENCE), (self.drone_model, "drone", DRONE_CONFIDENCE)) if include_specialists else ():
                 if specialist is None:
                     continue
                 try:
-                    with self.inference_lock: specialised = specialist.predict(frame, conf=threshold, imgsz=YOLO_IMAGE_SIZE, verbose=False)
+                    with self.inference_lock: specialised = specialist.predict(frame, conf=threshold, imgsz=image_size or YOLO_IMAGE_SIZE, verbose=False)
                     for result in specialised:
                         if result.boxes is None:
                             continue

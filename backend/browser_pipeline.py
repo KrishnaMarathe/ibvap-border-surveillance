@@ -38,7 +38,11 @@ class BrowserAnalyticsPipeline:
         self.frame_no += 1
         rules = rules or {}
         brightness = float(np.mean(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)))
-        tracks = self.tracker.update(self.detector.detect(frame))
+        # Render's free CPU cannot run three YOLO models on every browser frame.
+        # Use a responsive 320px general pass for live boxes; specialist weapon
+        # and drone passes run once every ten frames.
+        raw_detections = self.detector.detect(frame, image_size=320, include_specialists=self.frame_no % 10 == 0)
+        tracks = self.tracker.update(raw_detections)
         confirmed = [track for track in tracks if track.confirmed and track.misses <= 2]
 
         # ANPR is deliberately conservative.  A plate is returned only after
@@ -74,14 +78,15 @@ class BrowserAnalyticsPipeline:
         items = []
         # Boxes are drawn immediately for a valid track.  Rules and alerts use
         # only confirmed tracks, which keeps false alerts under control.
-        for track in [track for track in tracks if track.misses <= 1]:
-            x1, y1, x2, y2 = track.bbox
+        for detection in raw_detections:
+            x1, y1, x2, y2 = detection.bbox
+            match = next((track for track in tracks if track.label == detection.label and track.misses <= 1), None)
             items.append({
-                "label": track.vehicle_class or track.label,
-                "confidence": round(float(track.confidence), 2),
-                "track_id": f"T-{track.id}",
-                "confirmed": track.confirmed,
-                "number_plate": track.number_plate,
+                "label": detection.vehicle_class or detection.label,
+                "confidence": round(float(detection.confidence), 2),
+                "track_id": f"T-{match.id}" if match else "ACQUIRING",
+                "confirmed": bool(match and match.confirmed),
+                "number_plate": match.number_plate if match else None,
                 "x": round(max(0, x1) / width, 4), "y": round(max(0, y1) / height, 4),
                 "w": round(max(0, x2 - x1) / width, 4), "h": round(max(0, y2 - y1) / height, 4),
             })
