@@ -22,7 +22,7 @@ from .supabase_storage import mirror
 app=FastAPI(title="SIH26187 Smart Border Surveillance",version="28.0",description="Python FastAPI/OpenCV backend for AI border surveillance")
 @app.middleware("http")
 async def preview_write_lock(request: Request, call_next):
-    if request.session.get("preview_role") and request.method not in {"GET","HEAD","OPTIONS"} and not request.url.path.startswith("/api/preview/") and request.url.path not in {"/api/auth/logout", "/api/browser-analysis"}:
+    if request.session.get("preview_role") and request.method not in {"GET","HEAD","OPTIONS"} and not request.url.path.startswith("/api/preview/") and request.url.path not in {"/api/auth/logout", "/api/browser-analysis"} and not request.url.path.endswith("/rules"):
         return JSONResponse({"detail":"Evaluation preview is read-only."},status_code=403)
     return await call_next(request)
 allowed_origins=[origin.strip() for origin in os.getenv("SIH_CORS_ORIGINS","http://localhost:5173").split(",") if origin.strip()]
@@ -141,6 +141,7 @@ def emergency_operational_view(officer_id:str,reason:NoteIn,user:dict=Depends(cu
     db.add_audit(user["officer_id"],"emergency_operational_view","user",officer_id,{"reason":reason.note,"scope":{"frontier":target.get("frontier"),"state":target.get("state")}})
     return {"officer_id":target["officer_id"],"display_name":target["display_name"],"role":target["role"],"frontier":target.get("frontier"),"state":target.get("state"),"notice":"Audited read-only operational view authorised for this session."}
 browser_pipelines: dict[str, BrowserAnalyticsPipeline] = {}
+preview_browser_rules: dict[str, dict] = {}
 
 @app.post("/api/browser-analysis")
 def browser_analysis(payload:BrowserFrameIn, user:dict=Depends(current_user)):
@@ -154,7 +155,8 @@ def browser_analysis(payload:BrowserFrameIn, user:dict=Depends(current_user)):
     # The pipe is session-scoped so two officers cannot merge their tracks.
     key=f"{user['officer_id']}:{payload.camera_id or 'browser'}"
     pipeline=browser_pipelines.setdefault(key,BrowserAnalyticsPipeline(manager.detector))
-    result = pipeline.analyse(frame, (camera or {}).get("rules") or {})
+    rules = (camera or {}).get("rules") or preview_browser_rules.get(key, {})
+    result = pipeline.analyse(frame, rules)
     # Preview sessions remain visual/read-only. Operational sessions write only
     # high-risk rule events, never every person or vehicle box.
     if camera and not user.get("preview"):
@@ -178,6 +180,27 @@ def create_camera(payload:CameraIn,user:dict=Depends(current_user)):
     data=payload.model_dump(); data["id"]=data["id"].upper();
     if data["type"]=="browser" and str(data["source"]).startswith("browser://"):data["source"]="0"
     camera=db.create_camera(data); db.add_audit(user["officer_id"],"camera_created","camera",camera["id"]); return camera
+
+@app.post("/api/cameras/browser-session")
+def ensure_browser_camera(user:dict=Depends(current_user)):
+    """Attach a browser/USB webcam to its BOP scope before processing frames."""
+    if user.get("role") != "bop":
+        raise HTTPException(403, "A BOP account is required to attach a local camera")
+    bop_id = str(user.get("bop_id") or "").strip()
+    if not bop_id:
+        raise HTTPException(422, "This BOP account has no outpost assignment")
+    camera_id = f"CAM-{bop_id.upper().replace(' ', '-')}-WEB"
+    existing = db.get_camera(camera_id)
+    if existing:
+        require_access(user, existing)
+        return existing
+    if user.get("preview"):
+        # The public preview can analyse a webcam but never writes a new
+        # operational camera record into the shared database.
+        return {"id":camera_id,"name":f"{bop_id} Operator Webcam","type":"browser","source":"browser://local","state":user.get("state"),"district":user.get("district"),"frontier":user.get("frontier"),"bopId":bop_id,"rules":{}}
+    camera = db.create_camera({"id":camera_id,"name":f"{bop_id} Operator Webcam","type":"browser","source":"browser://local","state":user.get("state"),"district":user.get("district"),"frontier":user.get("frontier"),"bopId":bop_id,"note":"Browser/USB camera attached to BOP operator"})
+    db.add_audit(user["officer_id"],"browser_camera_attached","camera",camera_id)
+    return camera
 @app.post("/api/cameras/probe")
 def probe_camera(payload:CameraProbeIn,user:dict=Depends(current_user)):
     result=manager.probe(payload.source,payload.type); db.add_audit(user["officer_id"],"camera_connection_test",details={"type":payload.type,"ok":result["ok"]}); return result
@@ -238,15 +261,23 @@ def camera_status(camera_id:str,user:dict=Depends(current_user)):
 @app.get("/api/cameras/{camera_id}/rules")
 def get_rules(camera_id:str,user:dict=Depends(current_user)):
     c=db.get_camera(camera_id)
+    if user.get("preview"):
+        if c: require_access(user,c)
+        return preview_browser_rules.get(f"{user['officer_id']}:{camera_id}", {})
     if not c:raise HTTPException(404,"Camera not found")
     require_access(user,c)
     return c.get("rules") or {}
 @app.put("/api/cameras/{camera_id}/rules")
 async def put_rules(camera_id:str,request:Request,user:dict=Depends(current_user)):
     camera=db.get_camera(camera_id)
+    rules=await request.json()
+    if user.get("preview"):
+        if camera: require_access(user,camera)
+        preview_browser_rules[f"{user['officer_id']}:{camera_id}"]=rules
+        return rules
     if not camera:raise HTTPException(404,"Camera not found")
     require_access(user,camera)
-    rules=await request.json(); db.add_audit(user["officer_id"],"camera_rules_updated","camera",camera_id); return db.update_camera(camera_id,{"rules":rules}).get("rules")
+    db.add_audit(user["officer_id"],"camera_rules_updated","camera",camera_id); return db.update_camera(camera_id,{"rules":rules}).get("rules")
 @app.get("/api/cameras/{camera_id}/stream")
 async def stream(camera_id:str,user:dict=Depends(current_user)):
     camera=db.get_camera(camera_id)
