@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from pydantic import BaseModel, Field
@@ -143,6 +143,30 @@ def emergency_operational_view(officer_id:str,reason:NoteIn,user:dict=Depends(cu
 browser_pipelines: dict[str, BrowserAnalyticsPipeline] = {}
 preview_browser_rules: dict[str, dict] = {}
 
+# Preview accounts are intentionally served from an in-memory operational
+# picture.  They never add cameras, alerts, or evidence to the shared database.
+# Keep this concise so the CCTV wall remains useful during an evaluation.
+PREVIEW_CAMERAS = (
+    {"id":"CAM-PREVIEW-PERIMETER-01", "name":"North Perimeter Watch", "type":"preview", "source":"preview://perimeter", "state":"Uttarakhand", "district":"Pithoragarh", "frontier":"Ranikhet", "bop":"BOP-001", "bopId":"BOP-001", "latitude":30.316, "longitude":80.114},
+    {"id":"CAM-PREVIEW-GATE-02", "name":"East Gate Observation", "type":"preview", "source":"preview://gate", "state":"Uttarakhand", "district":"Pithoragarh", "frontier":"Ranikhet", "bop":"BOP-001", "bopId":"BOP-001", "latitude":30.318, "longitude":80.118},
+)
+
+def preview_camera(camera_id: str, user: dict) -> dict | None:
+    camera = next((dict(item) for item in PREVIEW_CAMERAS if item["id"] == camera_id), None)
+    return camera if camera and can_access(user, camera) else None
+
+def preview_camera_list(user: dict) -> list[dict]:
+    return [dict(item) for item in PREVIEW_CAMERAS if can_access(user, item)]
+
+def preview_alert_list(user: dict) -> list[dict]:
+    """Alerts correspond to the two camera views above and remain session-only."""
+    stamp = datetime.now(timezone.utc).isoformat()
+    alerts = [
+        {"alert_id":"ALT-PRV-001", "camera_id":"CAM-PREVIEW-PERIMETER-01", "camera_name":"North Perimeter Watch", "event_type":"Restricted-zone entry", "severity":"HIGH", "status":"OPEN", "object_type":"person", "track_id":"T-101", "confidence":0.92, "direction":"Approach", "snapshot_ref":"/api/preview/evidence/CAM-PREVIEW-PERIMETER-01", "event_time":stamp, "state":"Uttarakhand", "district":"Pithoragarh", "frontier":"Ranikhet", "bop":"BOP-001", "metadata":{"source":"camera-analytics"}},
+        {"alert_id":"ALT-PRV-002", "camera_id":"CAM-PREVIEW-GATE-02", "camera_name":"East Gate Observation", "event_type":"Vehicle movement", "severity":"MEDIUM", "status":"OPEN", "object_type":"vehicle", "track_id":"T-102", "vehicle_class":"car", "confidence":0.94, "direction":"Eastbound", "snapshot_ref":"/api/preview/evidence/CAM-PREVIEW-GATE-02", "event_time":stamp, "state":"Uttarakhand", "district":"Pithoragarh", "frontier":"Ranikhet", "bop":"BOP-001", "metadata":{"source":"camera-analytics"}},
+    ]
+    return [alert for alert in alerts if can_access(user, alert)]
+
 @app.post("/api/browser-analysis")
 def browser_analysis(payload:BrowserFrameIn, user:dict=Depends(current_user)):
     try:
@@ -171,7 +195,10 @@ def browser_analysis(payload:BrowserFrameIn, user:dict=Depends(current_user)):
     return result
 
 @app.get("/api/cameras")
-def cameras(user:dict=Depends(current_user)): return [c for c in db.list_cameras() if can_access(user,c)]
+def cameras(user:dict=Depends(current_user)):
+    if user.get("preview"):
+        return preview_camera_list(user)
+    return [c for c in db.list_cameras() if can_access(user,c)]
 @app.post("/api/cameras",status_code=201)
 def create_camera(payload:CameraIn,user:dict=Depends(current_user)):
     require_any_role(user,"force-hq","frontier-hq","state-command","bop")
@@ -194,9 +221,9 @@ def ensure_browser_camera(user:dict=Depends(current_user)):
         require_access(user, existing)
         return existing
     if user.get("preview"):
-        # The public preview can analyse a webcam but never writes a new
-        # operational camera record into the shared database.
-        return {"id":camera_id,"name":f"{bop_id} Operator Webcam","type":"browser","source":"browser://local","state":user.get("state"),"district":user.get("district"),"frontier":user.get("frontier"),"bopId":bop_id,"rules":{}}
+        # The public account has a fixed, two-camera CCTV wall.  Laptop camera
+        # access belongs to a signed-in BOP operator, never a public session.
+        raise HTTPException(403, "Browser camera access requires an operational BOP session")
     camera = db.create_camera({"id":camera_id,"name":f"{bop_id} Operator Webcam","type":"browser","source":"browser://local","state":user.get("state"),"district":user.get("district"),"frontier":user.get("frontier"),"bopId":bop_id,"note":"Browser/USB camera attached to BOP operator"})
     db.add_audit(user["officer_id"],"browser_camera_attached","camera",camera_id)
     return camera
@@ -218,18 +245,21 @@ def delete_camera(camera_id:str,user:dict=Depends(current_user)):
     require_access(user,camera); manager.stop(camera_id); db.delete_camera(camera_id); db.add_audit(user["officer_id"],"camera_deleted","camera",camera_id); return {"ok":True}
 @app.post("/api/cameras/{camera_id}/start")
 def start_camera(camera_id:str,user:dict=Depends(current_user)):
-    camera=db.get_camera(camera_id)
+    camera=preview_camera(camera_id,user) if user.get("preview") else db.get_camera(camera_id)
     if not camera: raise HTTPException(404,"Camera not found")
     require_access(user,camera)
+    if camera.get("type")=="preview": return {"ok":True,"camera_id":camera_id,"capture":"preview"}
     if camera.get("type") == "browser":
         return {"ok":True,"camera_id":camera_id,"capture":"browser"}
     if not manager.start(camera_id):raise HTTPException(404,"Camera not found")
     return {"ok":True,"camera_id":camera_id}
 @app.post("/api/cameras/{camera_id}/stop")
 def stop_camera(camera_id:str,user:dict=Depends(current_user)):
-    camera=db.get_camera(camera_id)
+    camera=preview_camera(camera_id,user) if user.get("preview") else db.get_camera(camera_id)
     if not camera: raise HTTPException(404,"Camera not found")
-    require_access(user,camera); manager.stop(camera_id); return {"ok":True}
+    require_access(user,camera)
+    if camera.get("type")=="preview": return {"ok":True,"camera_id":camera_id}
+    manager.stop(camera_id); return {"ok":True}
 @app.post("/api/cameras/start-all")
 def start_all_cameras(user:dict=Depends(current_user)):
     """Start every camera inside the signed-in officer's authorised area."""
@@ -250,18 +280,19 @@ def stop_all_cameras(user:dict=Depends(current_user)):
     return {"ok":True,"stopped":stopped,"count":len(stopped)}
 @app.get("/api/cameras/{camera_id}/status")
 def camera_status(camera_id:str,user:dict=Depends(current_user)):
-    camera=db.get_camera(camera_id)
+    camera=preview_camera(camera_id,user) if user.get("preview") else db.get_camera(camera_id)
     if not camera: raise HTTPException(404,"Camera not found")
     require_access(user,camera)
     if camera.get("type")=="preview":
         health=next((item for item in db.latest_health() if item["camera_id"]==camera_id),{})
-        return {"running":True,"feed":health.get("feed_status","ONLINE"),"ai":health.get("ai_status","ONLINE"),"issue":health.get("issue_type"),"persons_now":1,"vehicles_now":1,"animals_now":0}
+        person_camera=camera_id=="CAM-PREVIEW-PERIMETER-01"
+        return {"running":True,"feed":health.get("feed_status","ONLINE"),"ai":health.get("ai_status","ONLINE"),"issue":health.get("issue_type"),"persons_now":1 if person_camera else 0,"vehicles_now":0 if person_camera else 1,"animals_now":0}
     s=manager.status(camera_id)
     if s is None:raise HTTPException(404,"Camera not found")
     return s
 @app.get("/api/cameras/{camera_id}/rules")
 def get_rules(camera_id:str,user:dict=Depends(current_user)):
-    c=db.get_camera(camera_id)
+    c=preview_camera(camera_id,user) if user.get("preview") else db.get_camera(camera_id)
     if user.get("preview"):
         if c: require_access(user,c)
         return preview_browser_rules.get(f"{user['officer_id']}:{camera_id}", {})
@@ -270,7 +301,7 @@ def get_rules(camera_id:str,user:dict=Depends(current_user)):
     return c.get("rules") or {}
 @app.put("/api/cameras/{camera_id}/rules")
 async def put_rules(camera_id:str,request:Request,user:dict=Depends(current_user)):
-    camera=db.get_camera(camera_id)
+    camera=preview_camera(camera_id,user) if user.get("preview") else db.get_camera(camera_id)
     rules=await request.json()
     if user.get("preview"):
         if camera: require_access(user,camera)
@@ -281,7 +312,7 @@ async def put_rules(camera_id:str,request:Request,user:dict=Depends(current_user
     db.add_audit(user["officer_id"],"camera_rules_updated","camera",camera_id); return db.update_camera(camera_id,{"rules":rules}).get("rules")
 @app.get("/api/cameras/{camera_id}/stream")
 async def stream(camera_id:str,user:dict=Depends(current_user)):
-    camera=db.get_camera(camera_id)
+    camera=preview_camera(camera_id,user) if user.get("preview") else db.get_camera(camera_id)
     if not camera: raise HTTPException(404,"Camera not found")
     require_access(user,camera)
     if camera.get("type")=="preview":
@@ -302,7 +333,19 @@ async def stream(camera_id:str,user:dict=Depends(current_user)):
             await asyncio.sleep(.05)
     return StreamingResponse(gen(),media_type="multipart/x-mixed-replace; boundary=frame")
 
+@app.get("/api/preview/evidence/{camera_id}")
+def preview_evidence(camera_id: str, user: dict = Depends(current_user)):
+    """Return a camera-frame snapshot for its matching preview alert."""
+    if not user.get("preview"):
+        raise HTTPException(404, "Evidence not found")
+    camera = preview_camera(camera_id, user)
+    if not camera:
+        raise HTTPException(404, "Camera not found")
+    return Response(content=preview_jpeg(camera["name"], camera_id, 1), media_type="image/jpeg")
+
 def visible_alerts(user:dict, limit:int):
+    if user.get("preview"):
+        return preview_alert_list(user)[:limit]
     items=[a for a in db.list_alerts(limit) if can_access(user,a)]
     # Force HQ receives national intelligence and escalations, not every routine
     # camera event. Lower levels retain their full authorised operational feed.
@@ -324,6 +367,10 @@ def search_alerts(query:str="",status:str="",severity:str="",event_type:str="",c
     return {"items":items[offset:offset+limit],"total":len(items),"offset":offset,"limit":limit}
 @app.get("/api/alerts/{alert_id}")
 def alert(alert_id:str,user:dict=Depends(current_user)):
+    if user.get("preview"):
+        found=next((item for item in preview_alert_list(user) if item["alert_id"]==alert_id),None)
+        if not found: raise HTTPException(404,"Alert not found")
+        return found
     a=db.get_alert(alert_id)
     if not a:raise HTTPException(404,"Alert not found")
     require_access(user,a)
