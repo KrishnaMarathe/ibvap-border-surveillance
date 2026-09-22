@@ -10,7 +10,7 @@ const roles = [
   ["force-hq", "Force HQ", "National governance, reports, users and strategic oversight."],
 ] as const;
 type RoleId = typeof roles[number][0];
-const videoUrl = import.meta.env.VITE_PLATFORM_VIDEO_URL as string | undefined;
+const videoUrl = (import.meta.env.VITE_PLATFORM_VIDEO_URL as string | undefined) || "https://youtu.be/raflUzgyuKU";
 function toYoutubeEmbed(url?: string) {
   if (!url) return undefined;
   try {
