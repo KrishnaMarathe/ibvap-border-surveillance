@@ -1,31 +1,9 @@
-SIH 26187 - Step 2 Demo Login Accounts
-=======================================
+Local demo accounts
+===================
 
-FORCE HEADQUARTERS
-Role: Force Headquarters
-Officer ID: FHQ001
-Password: FHQ@123
-Scope after login: All 7 Border States
+The backend does not create demo accounts by default. For an isolated local SQLite demo, set SIH_DEMO_PASSWORD to a unique password of at least 16 characters before the first start.
 
-FRONTIER HEADQUARTERS
-Role: Frontier Headquarters
-Officer ID: FRONTIER001
-Password: FTR@123
-Scope after login: Ranikhet Frontier
+The generated officer IDs are FHQ001, FRONTIER001, STATE001, and BOP001. They use the password supplied through the environment variable.
 
-STATE COMMAND CENTRE
-Role: State Command Centre
-Officer ID: STATE001
-Password: STATE@123
-Scope after login: Uttarakhand
+Do not enable demo accounts on a public deployment. Existing databases may contain older demo accounts; remove or rotate them before exposing the service.
 
-BOP / FIELD UNIT
-Role: BOP / Field Unit
-Officer ID: BOP001
-Password: BOP@123
-Scope after login: Uttarakhand > Pithoragarh > BOP-001
-
-IMPORTANT
----------
-These credentials exist only for the static hackathon prototype.
-In the production build, user accounts and area assignments should come from the backend database and passwords must be stored as secure password hashes.
