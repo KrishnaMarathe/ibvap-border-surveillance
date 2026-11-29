@@ -140,12 +140,15 @@ def password_matches(password: str, stored: str) -> bool:
     except Exception: return False
 
 def _bootstrap_users(con):
-    # Development accounts are created once only, in SQLite. The browser never contains their passwords.
+    # Demo accounts require an explicit password and are never created in PostgreSQL.
+    demo_password = os.getenv("SIH_DEMO_PASSWORD", "")
+    if DATABASE_ENGINE != "sqlite" or len(demo_password) < 16:
+        return
     accounts = [
-        ("FHQ001", "FHQ@123", "force-hq", "Force HQ Officer", None, None, None, None),
-        ("FRONTIER001", "FTR@123", "frontier-hq", "Ranikhet Frontier Officer", "Ranikhet", None, None, None),
-        ("STATE001", "STATE@123", "state-command", "Uttarakhand State Officer", None, "Uttarakhand", None, None),
-        ("BOP001", "BOP@123", "bop", "BOP-001 Officer", None, "Uttarakhand", "Pithoragarh", "BOP-001"),
+        ("FHQ001", demo_password, "force-hq", "Force HQ Officer", None, None, None, None),
+        ("FRONTIER001", demo_password, "frontier-hq", "Ranikhet Frontier Officer", "Ranikhet", None, None, None),
+        ("STATE001", demo_password, "state-command", "Uttarakhand State Officer", None, "Uttarakhand", None, None),
+        ("BOP001", demo_password, "bop", "BOP-001 Officer", None, "Uttarakhand", "Pithoragarh", "BOP-001"),
     ]
     for officer_id, password, role, display_name, frontier, state, district, bop_id in accounts:
         if not con.execute(_sql("SELECT 1 FROM users WHERE officer_id=?"), (officer_id,)).fetchone():
@@ -396,3 +399,4 @@ def list_tracks(limit=200):
         g["observations"]=rows("SELECT o.*,c.name camera_name,c.bop,c.district FROM track_observations o LEFT JOIN cameras c ON c.camera_id=o.camera_id WHERE global_track_id=? ORDER BY observed_at",(g["global_track_id"],))
         for o in g["observations"]: o["metadata"]=json_load(o.pop("metadata_json",None),{})
     return gs
+
