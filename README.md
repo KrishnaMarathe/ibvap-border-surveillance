@@ -68,16 +68,9 @@ python -m backend.server
 
 The browser no longer contains account passwords. Sign-in is verified by the Python backend and creates a signed server session. Every operational API, live stream, report export, alert, incident, and evidence file is restricted to the signed-in officer's assigned area.
 
-For the local demonstration database, these accounts are created once when the backend first starts:
+For an isolated local SQLite demonstration, set `SIH_DEMO_PASSWORD` to a unique password of at least 16 characters before the first start. The backend then creates four role-scoped demo accounts (`FHQ001`, `FRONTIER001`, `STATE001`, and `BOP001`) using that password. No demo accounts are created by default or in PostgreSQL.
 
-| Officer ID | Password | Role |
-|---|---|---|
-| `FHQ001` | `FHQ@123` | Force Headquarters |
-| `FRONTIER001` | `FTR@123` | Frontier Headquarters |
-| `STATE001` | `STATE@123` | State Command Centre |
-| `BOP001` | `BOP@123` | BOP / Field Unit |
-
-Before deployment, set a strong `SIH_SESSION_SECRET` using the provided [.env.example](</C:/Users/Sahera%20Shaikh/OneDrive/Documents/SIH26187_Step28_Python/.env.example>) values and replace the local demo accounts through your administrator provisioning process.
+Before deployment, set a strong `SIH_SESSION_SECRET` using [`.env.example`](.env.example). Do not enable demo accounts on a public deployment. Existing databases may still contain older demo accounts; remove or rotate those accounts before exposing the service.
 
 ## AI modes
 
@@ -163,3 +156,4 @@ Useful endpoints include:
 This is an SIH prototype architecture, not a hardened operational border-security product. Before real deployment, add authenticated server-side sessions/RBAC, encrypted camera credentials, TLS, audited user management, production Re-ID/ANPR models, model validation, signed evidence retention and a production database/message queue.
 
 No dummy operational camera, alert, incident, detection or track records are inserted.
+
